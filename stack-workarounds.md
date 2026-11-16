@@ -291,3 +291,124 @@ matrix, or `orthonormal_columnsp(MM)` for a list or a non-square matrix; an
 inner-product check by `orthonormal_columnsp` or `orthogonal_columnsp` on the
 list; then delete `isop` and re-validate. Each question's todo block lists its
 lines.
+
+### stack-1965
+
+- Issue: https://github.com/maths/moodle-qtype_stack/issues/1965
+- Upstream: 2026101500
+- Status: open
+- Found: 2026-11-12, authoring Section 7D of the Axler project (Items 8 and 24); raised 2026-11-13
+- Fix:
+- Marker: `\[ [[`
+
+**Defect.** A `[` immediately before a CASText block stops the block being
+recognised. In `stack/cas/castext2/autogen/parser.mbstring.php`
+(`peg_parseRawChars` and `peg_parseRawIfChars`; rules `RawChars` and
+`RawIfChars` in `parser-grammar.pegjs`), a `[[` that does not open a block
+at that offset is consumed as raw text two characters at a time. So in
+`\[[[if …]]` the parser takes the `[[` of `[[[`, lands on `[if`, and never
+sees the block. Reproduction (STACK 4.13.1, 2026080600):
+`\[[[if test="true"]]x[[/if]]\]` fails to parse with `Expected "comment",
+"define", "escape" or "if" but "\/" found.`, and a question containing it
+imports but is marked broken ("Error(s) in question-text: Expected [[{] or
+end of input but "[" found."). The same holds for `[[foreach]]`,
+`[[comment]]` and any block with a closing tag, and for a plain `[`. With an
+IO block there is no error at all: `\[[[input:ans1]]\]` parses as one raw
+string, so the input silently disappears. `\([[if …]]` is not affected. Kit
+reproduction: `tmp/repro-display-if.xml`; unit test
+`test_bracket_before_block()` in `tests/castext2_internals_test.php` on the
+user's branch `iss1965`. Consuming one `[` instead of two in those two rules
+fixes it: tested against the generated parser, the new test passes and
+11,731 distinct CASText fields (the project's approved files, the showcase,
+STACK's sample questions and test fixtures) parse identically apart from one
+STACK library question with a typo `[[[validation:ans3]]`, which the
+current parser silently drops. The fix belongs in the grammar, not hand-patched
+into the generated parser, but the committed `parser-grammar.pegjs` does not
+regenerate the committed parser, so the grammar must be brought up to date
+first: see `tmp/iss1965-findings.md`.
+
+**Workaround.** Never write `[` directly before `[[`: put a space between
+them, `\[ [[if …]]`. Widespread and harmless, so it is tracked by the marker
+alone, with no todo blocks or code comments; lint does not yet catch the
+broken form, so check for `[[[` in CASText before import.
+
+**Restore.** Nothing needs restoring: the space can stay. Once a release with
+the fix is installed, set the status to `removed` and drop the rule.
+
+### stack-1966
+
+- Issue: https://github.com/maths/moodle-qtype_stack/issues/1966
+- Upstream: 2026101500
+- Status: open
+- Found: 2026-11-01, Section 7F plan of the Axler project (finding 1; drafted there as `stack-wa-denest-after-radcan`); raised 2026-11-13
+- Fix: proposed on the user's branch `iss1966` (`stack/maxima/assessment.mac`, `algebraic_equivalence`: `sqrtdenest` to a fixed point before `trigsimp`/`radcan`), not merged; it passes all 61 cases below
+
+**Defect.** `ATAlgEquiv` misses many denestable nested radicals. In
+`stack/maxima/assessment.mac`, `algebraic_equivalence` applies `radcan`
+to the difference and only then `sqrtdenest`, and `radcan` rewrites the
+radical into a form `sqrtdenest` can no longer denest (for example
+`sqrt(19+6*sqrt(10))` into `sqrt(3*2^(3/2)*sqrt(5)+19)`). Reproduction
+(STACK 4.13.1, 2026080600): `ATAlgEquiv(sqrt(19+6*sqrt(10)), 3+sqrt(10))`
+gives `false`, where `true` is expected. Others pass
+(`sqrt(9+4*sqrt(5))` against `2+sqrt(5)`). A sweep of the singular values
+of every 2-by-2 integer matrix with entries from −4 to 4, plus the 7F plan's
+cases, found 61 distinct failing pairs, typically the smaller singular value
+`sqrt((t-sqrt(t^2-4*d^2))/2)` against its denested form (e.g.
+`sqrt((52-sqrt(2448))/2)` against `sqrt(17)-3`). They fail in both
+directions and with `simp` true or false. The full list is in the kit's
+`tmp/iss1966-cases.md`; representative cases are fixtures in
+`tests/fixtures/answertestfixtures.class.php` on branch `iss1966`, under
+"Denestable nested radicals (issue 1966)" (pruned by the user, 2026-11-13).
+
+**Workaround.** Denest the difference first, and compare it with zero.
+STACK 4.13.1 forbids `sqrtdenest` in question code (`security-map.json`:
+`{'function': 'f'}`; lint gives "Forbidden function: sqrtdenest."), so
+define a copy of STACK's own definition (`stack/maxima/stack44.mac`, the
+one STACK loads) under a free name, once, in the question variables:
+
+    sqdn(a) := subst("^" = lambda([a, b], block([discr, max, min], if evenp(denom(b)) and not atom(a) and inpart(a, 0) = "+" and (max:max(first(a), rest(a)), min:a-max, numberp(discr:sqrt(1-(min/max)^2))) then (sqrt(max*(1+discr)/2)+signum(min)*sqrt(max*(1-discr)/2))^(2*b) else a^b)), a); /* stack-1966 */
+
+then, in the feedback variables (or the question variables, when both
+values are the teacher's):
+
+    dK: ev(sqdn(ansK - taK), simp); /* stack-1966 */
+
+and the node `AlgEquiv(dK, 0)` in place of `AlgEquiv(ansK, taK)`.
+Checked on 4.13.1 (2026-11-15), in STACK-Maxima with the installed
+libraries: true on all 61 failing cases, on 8A Item 27's
+`sqrt(5-2*sqrt(6))/((sqrt(3)-sqrt(2))*sqrt(5))` against `1/sqrt(5)` and on
+7F's `sqrt((11+3*sqrt(13))/2)`; false for two wrong answers per case
+(+1/100 and ×sqrt(2)); identical to `sqrtdenest` on every case. Inside a
+question: lint and `test-question.sh` pass (a 7F probe, 10 seeds). The
+first version of this entry (2026-11-13) used `sqrtdenest` itself and was
+checked only in Maxima loaded directly, which bypasses STACK's security
+check: it fails lint in every question. Never compare numerically instead
+(user, 2026-11-13). The question carries the todo block
+`[[todo tags="stack-workaround, stack-1966"]]`.
+
+The same issue covers exact trig values: `ATAlgEquiv` cannot match
+`(sqrt(6)+sqrt(2))/4` with `cos(%pi/12)`, because Maxima evaluates sin and
+cos only at multiples of %pi/6 and %pi/4. The proposed fix loads `ntrig`
+(branch `iss1966`), extended in Maxima's source to %pi/8 and %pi/12. The
+workaround does not cover this case: write the exact value, not
+`cos(%pi/12)`, in the teacher's answer. Details in the kit's
+`tmp/iss1966-cases.md`.
+
+**Not covered: rank and zero tests after `radcan`.** The same family
+reaches tests that are not `ATAlgEquiv`, so neither the fix nor the
+workaround above touches them. `ratsimp(radcan(sqrt(3+2*sqrt(2))-sqrt(2)-1))`
+gives `sqrt(2^(3/2)+3)-sqrt(2)-1`, not 0 (`sqdn` gives 0), and `rank`
+counts such an entry as non-zero. So in a construction a disguised zero
+typed by a student can make a wrong answer score (Axler project, plan
+Ch8_B Item 6: diag(λ,λ,μ,μ) with that entry above the diagonal gets full
+marks), and in a number box `sqrt(19+6*sqrt(10))-sqrt(10)` typed for 3 is
+marked wrong. A non-denestable form such as
+`sqrt(sqrt(2)-1)*sqrt(sqrt(2)+1)-1` is missed even after `sqdn`. Found
+2026-11-16 (Ch8_B finding 11), checked in STACK-Maxima. The Axler project
+accepts this (user, 2026-11-16, Ch8_B decision 33 (a)): only a nested
+radical typed on purpose meets it, so no workaround is applied and no todo
+block is added. The cases are candidates for the issue branch.
+
+**Restore.** Once a release with the fix is installed, set the node back to
+`AlgEquiv(ansK, taK)` and delete `dK` and `sqdn`. Each question's todo block lists its
+nodes.

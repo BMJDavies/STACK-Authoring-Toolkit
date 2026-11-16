@@ -1140,9 +1140,13 @@ Use `rand_with_prohib` or explicit guards.
   If a question or feedback variable has an `s` entry in STACK's
   `stack/cas/security-map.json` (as a variable, constant or function), STACK
   accepts that name in a student's answer before it checks the question's own
-  variable names, so the map's meaning wins over yours. Short names are the
-  usual victims: `mu`, `nu`, `xi`, `tr`, `np`, `nm`, `fb`, `cf`, `phi`, `deg`,
-  `ev`, `sgn`. `tools/test-question.sh` fails a question that does this,
+  variable names, and evaluates it with your value. **Students can then read
+  the value of that variable.** With `nu: rand([2,3,5]); ta1: 3*nu;`, a
+  student who types `nu` sees its value at validation, and `3*nu` is marked
+  correct on every seed (checked on STACK 4.13.1). STACK gives no warning on
+  the edit form. Short names are the usual victims: `mu`, `nu`, `xi`, `tr`,
+  `np`, `nm`, `fb`, `cf`, `phi`, `deg`, `ev`, `sgn`. Rename the variable
+  (`nu1`, `muv`); `tools/test-question.sh` fails a question that does this,
   checked against the STACK you have installed.
   Names the map marks `f` (forbidden) are different. One marked `f` only as a
   function (`rk`) is harmless as a variable, and `rk: 3` is valid; defining
