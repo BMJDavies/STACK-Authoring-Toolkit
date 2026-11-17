@@ -339,16 +339,16 @@ the fix is installed, set the status to `removed` and drop the rule.
 
 - Issue: https://github.com/maths/moodle-qtype_stack/issues/1966
 - Upstream: 2026101500
-- Status: open
+- Status: fixed in dev
 - Found: 2026-11-01, Section 7F plan of the Axler project (finding 1; drafted there as `stack-wa-denest-after-radcan`); raised 2026-11-13
-- Fix: proposed on the user's branch `iss1966` (`stack/maxima/assessment.mac`, `algebraic_equivalence`: `sqrtdenest` to a fixed point before `trigsimp`/`radcan`), not merged; it passes all 61 cases below
+- Fix: https://github.com/maths/moodle-qtype_stack/commit/ecb0a8571 (PR #1968, merged 2026-11-15: `stack/maxima/assessment.mac`, `algebraic_equivalence`, `sqrtdenest` to a fixed point before `trigsimp`/`radcan`; passes all 61 cases below). Also https://github.com/maths/moodle-qtype_stack/commit/d37db43eb (2026-11-15): `sqrtdenest` allowed in teacher code (`security-map.json`, `f` to `t`). Both are on dev (2026101600, checked 2026-11-16), not in master (2026101500), so in the next release
 
 **Defect.** `ATAlgEquiv` misses many denestable nested radicals. In
 `stack/maxima/assessment.mac`, `algebraic_equivalence` applies `radcan`
 to the difference and only then `sqrtdenest`, and `radcan` rewrites the
 radical into a form `sqrtdenest` can no longer denest (for example
 `sqrt(19+6*sqrt(10))` into `sqrt(3*2^(3/2)*sqrt(5)+19)`). Reproduction
-(STACK 4.13.1, 2026080600): `ATAlgEquiv(sqrt(19+6*sqrt(10)), 3+sqrt(10))`
+(STACK 2026080600): `ATAlgEquiv(sqrt(19+6*sqrt(10)), 3+sqrt(10))`
 gives `false`, where `true` is expected. Others pass
 (`sqrt(9+4*sqrt(5))` against `2+sqrt(5)`). A sweep of the singular values
 of every 2-by-2 integer matrix with entries from −4 to 4, plus the 7F plan's
@@ -361,7 +361,7 @@ directions and with `simp` true or false. The full list is in the kit's
 "Denestable nested radicals (issue 1966)" (pruned by the user, 2026-11-13).
 
 **Workaround.** Denest the difference first, and compare it with zero.
-STACK 4.13.1 forbids `sqrtdenest` in question code (`security-map.json`:
+STACK 2026080600 forbids `sqrtdenest` in question code (`security-map.json`:
 `{'function': 'f'}`; lint gives "Forbidden function: sqrtdenest."), so
 define a copy of STACK's own definition (`stack/maxima/stack44.mac`, the
 one STACK loads) under a free name, once, in the question variables:
@@ -374,7 +374,7 @@ values are the teacher's):
     dK: ev(sqdn(ansK - taK), simp); /* stack-1966 */
 
 and the node `AlgEquiv(dK, 0)` in place of `AlgEquiv(ansK, taK)`.
-Checked on 4.13.1 (2026-11-15), in STACK-Maxima with the installed
+Checked on 2026080600 (2026-11-15), in STACK-Maxima with the installed
 libraries: true on all 61 failing cases, on 8A Item 27's
 `sqrt(5-2*sqrt(6))/((sqrt(3)-sqrt(2))*sqrt(5))` against `1/sqrt(5)` and on
 7F's `sqrt((11+3*sqrt(13))/2)`; false for two wrong answers per case
@@ -409,6 +409,26 @@ accepts this (user, 2026-11-16, Ch8_B decision 33 (a)): only a nested
 radical typed on purpose meets it, so no workaround is applied and no todo
 block is added. The cases are candidates for the issue branch.
 
-**Restore.** Once a release with the fix is installed, set the node back to
-`AlgEquiv(ansK, taK)` and delete `dK` and `sqdn`. Each question's todo block lists its
-nodes.
+**Restore.** Both fixes reach the same release, the first with a version
+larger than 2026101500 (dev is 2026101600). `tools/check-workarounds.sh`
+reports the entry READY TO REMOVE once the installed version is larger than
+`Upstream`. Then, in every question carrying the todo block:
+
+1. Check that the fix is really installed: in the question variables,
+   `sqrtdenest(sqrt(19+6*sqrt(10)))` must pass lint (on 2026080600 it gives
+   "Forbidden function: sqrtdenest."), and `ATAlgEquiv(sqrt(19+6*sqrt(10)),
+   3+sqrt(10))` must be true.
+2. Set each node back to `AlgEquiv(ansK, taK)` and delete `dK` and `sqdn`.
+   Each question's todo block lists its nodes. Where `sqdn` feeds a
+   `ratsimp(radcan(…))`, rank or zero test instead of an `AlgEquiv` node
+   (Axler project, 8A Item 27: `e1: ev(sqdn([ans1, ans2]), simp)`), the fix
+   in #1966 does not reach it: replace `sqdn` by `sqrtdenest` and keep the
+   denesting. Without it that question's nested-radical test fails (checked
+   by the 8A reviewer, 2026-11-16). Its todo block says so.
+3. Re-run `tools/test-question.sh`: the tests that needed the workaround
+   (the nested-radical correct answers) must still pass.
+
+The rank and zero tests above ("Not covered") are not changed by the fix.
+From that release a question could apply `sqrtdenest` itself before them,
+but the Axler project has accepted the limitation (Ch8_B decision 33 (a)),
+so leave them as they are unless the user decides otherwise.

@@ -413,6 +413,14 @@ whether the mathematics is correct.
   Where a question's variable set depends on the seed, allow the largest set.
   The allowed variable names must not also be question variables, because STACK
   forbids students from typing question-variable names.
+- **Name validator and feedback functions in lower case only:**
+  `validate_numeric_c`, not `validate_numeric_C`. STACK 2026062900 (4.13.0)
+  lowercases the whole extra-options string, so `validator:validate_numeric_C`
+  calls `validate_numeric_c`, which does not exist, and every input using it is
+  invalid with "The optional validator threw internal Maxima errors." STACK
+  issue #1792, fixed in 2026080600, where a question with a capital in the name
+  passes every test. Lower-case names work on every version, so this is a
+  style rule, not a workaround: there is nothing to restore.
 
 ### Forbidden words (`forbidwords`)
 
@@ -1143,8 +1151,9 @@ Use `rand_with_prohib` or explicit guards.
   variable names, and evaluates it with your value. **Students can then read
   the value of that variable.** With `nu: rand([2,3,5]); ta1: 3*nu;`, a
   student who types `nu` sees its value at validation, and `3*nu` is marked
-  correct on every seed (checked on STACK 4.13.1). STACK gives no warning on
-  the edit form. Short names are the usual victims: `mu`, `nu`, `xi`, `tr`,
+  correct on every seed (checked on STACK 2026080600). STACK gives no warning
+  on the edit form (STACK issue
+  [#1970](https://github.com/maths/moodle-qtype_stack/issues/1970) asks for one). Short names are the usual victims: `mu`, `nu`, `xi`, `tr`,
   `np`, `nm`, `fb`, `cf`, `phi`, `deg`, `ev`, `sgn`. Rename the variable
   (`nu1`, `muv`); `tools/test-question.sh` fails a question that does this,
   checked against the STACK you have installed.
