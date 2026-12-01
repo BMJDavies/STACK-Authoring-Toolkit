@@ -170,6 +170,16 @@ even when it worked, including one the author described. Report only what
 happened; do not hunt for faults or suggest general improvements. "None" is
 the usual answer. Problems with the questions are findings, not frictions.
 
+## Upstream suggestions
+
+Separately from frictions, look for changes STACK itself should make: a defect
+you worked around, hand-written code that repeats other questions or that any
+question on the topic would need, STACK documentation or an error message that
+misled you. Draft each one as the style guide says ("Suggesting changes to
+STACK"), in `project/stack-upstream/<id>.md`, and list it in your hand-off.
+Unlike frictions, these are worth looking for: a defect worked around silently
+is paid for again by every later author.
+
 ## Hard rules
 
 - **Re-run validation every time.** Do not trust the author's pass.
@@ -223,5 +233,9 @@ Outcome: PASS | REVISE | ESCALATE
 
 Frictions (every outcome):
 - <kit | STACK>: <what happened>. Cost: <re-run, workaround, guess>.
+  (or "none")
+
+Upstream suggestions:
+- project/stack-upstream/<id>.md: <one line: defect, library function or docs>
   (or "none")
 ```

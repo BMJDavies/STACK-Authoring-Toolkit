@@ -153,6 +153,16 @@ even when it worked. Report only what happened; do not hunt for faults or
 suggest general improvements. "None" is the usual answer. Source-material and
 Moodle setup problems are flags, not frictions.
 
+## Upstream suggestions
+
+Separately from frictions, look for changes STACK itself should make: a defect
+you worked around, hand-written code that repeats other questions or that any
+question on the topic would need, STACK documentation or an error message that
+misled you. Draft each one as the style guide says ("Suggesting changes to
+STACK"), in `project/stack-upstream/<id>.md`, and list it in your hand-off.
+Unlike frictions, these are worth looking for: a defect worked around silently
+is paid for again by every later author.
+
 ## Hard rules
 
 - **Follow the plan.** The planner made those decisions for a reason. Do not
@@ -162,6 +172,11 @@ Moodle setup problems are flags, not frictions.
   flags, or has an `audit-draft.py` FAIL. Escalate instead.
 - **Apply every rule in `style-guide.md` and `project/style-guide.md`.** Read
   them; do not rely on memory.
+- **Mark every workaround for a STACK defect** with its todo block and its
+  `/* <tag> */` code comments (style guide, "Workarounds for STACK defects").
+  Use only workarounds whose defect has an entry in STACK's change log, or a
+  drafted one in `project/stack-upstream/`; if you find a new defect,
+  escalate with a draft rather than inventing a workaround silently.
 - **JSXGraph board ids must be unique across the file.** Pattern:
   `<section-id>-q<N>-board`.
 
@@ -202,5 +217,9 @@ Flags for reviewer:
 
 Frictions:
 - <kit | STACK>: <what happened>. Cost: <re-run, workaround, guess>.
+  (or "none")
+
+Upstream suggestions:
+- project/stack-upstream/<id>.md: <one line: defect, library function or docs>
   (or "none")
 ```

@@ -154,6 +154,76 @@ Approved files may carry open blocks. They do not affect students, and the
 question can be published while the user decides. List them with
 `grep -l '\[\[todo' project/content/approved/*.xml`.
 
+### Workarounds for STACK defects
+
+STACK's essentials file gives the rule for marking a workaround ("Leave notes
+for a human in todo blocks"): a todo block tagged `stack-workaround` and the
+defect's tag, `iss<n>` for GitHub issue `<n>` or the defect's change-log id
+while there is no issue, and a `/* <tag> */` comment on each line of the
+workaround. The facts about each defect are in STACK's change log
+(`AGENTS.md`, "Content rules"), not in the kit. The kit adds:
+
+- **An entry first.** Use only a workaround whose defect has an entry in the
+  change log, and prefer the workaround it gives. For a new defect, draft an
+  upstream suggestion ("Suggesting changes to STACK", below), including the
+  entry: `version` is `""`, or `"dev"` or `"master"` if STACK already fixes
+  it on that branch (name the commit in the description). Until the user adds
+  the entry to STACK, `tools/check-workarounds.sh` reports the tag as having
+  no entry.
+- **The block names what to restore.** The change log describes the defect;
+  only the question knows its own code:
+
+      [[todo tags="stack-workaround, iss<n>"]][[escape]]Workaround for STACK
+      issue #<n>: <the defect, in a few words>. Once the installed STACK
+      includes the fix, replace <the workaround code, and where it is> with
+      <the plain code>, and re-validate.[[/escape]][[/todo]]
+
+- **Not review notes.** The blocks stay while the workaround is needed, and a
+  section is finished with them in place. To count only the review notes in a
+  file: `grep -o '\[\[todo tags="[^"]*"' <file> | grep -vc stack-workaround`.
+- **Widespread workarounds: a style rule, no blocks.** Where a workaround is
+  in dozens of questions and is harmless to keep, the user may decide to make
+  it a style rule instead, here or in the project's style guide. The rule
+  names the tag, so the checker finds it, and the questions carry no block or
+  comment. Only on the user's decision.
+- **The kit's own tools** carry the tag in a comment at the code, like a
+  question.
+- **Contributed libraries.** `stack_include_contrib` fetches the library from
+  STACK's `master` when the question is compiled, so a fix whose `version` is
+  `"master"` reaches such a question once it is compiled again (saved, or the
+  cache cleared). `contribl://` reads the installed copy and needs the
+  release.
+- **Removal.** `tools/check-workarounds.sh` reports an entry READY TO REMOVE
+  when its `version` is a release number and the installed STACK is at least
+  that version. Then, in each question listed, restore the plain code, delete
+  the block and the comments, run `tools/test-question.sh`, and ask before
+  re-publishing; drop or relax a style rule that names the tag.
+
+Questions written before December 2026 may carry the older tags
+`stack-wa-<id>` and `stack-<n>`; the checker reads them too.
+
+### Suggesting changes to STACK
+
+STACK expects its users' assistants to suggest changes to it, and so does the
+kit. STACK's guide to improving STACK itself (`AGENTS.md`, "Content rules")
+says how: check the change log, the code on `dev` and the existing issues
+first, reproduce the problem in isolation, then draft an issue ready to paste,
+with a proposed test and a change-log entry. Every role does this, whenever:
+
+- a question needs a workaround for a defect or a missing feature in STACK;
+- the same hand-written code appears in two or three questions, or you write
+  a function any question on the topic would need (a validator, a property
+  test, a random generator): propose it as a library function;
+- STACK's documentation or an error message misled you.
+
+Write each draft to `project/stack-upstream/<id>.md`, named by its change-log
+id, starting with its state (drafted, raised as #<n>, fixed in <version>).
+List the drafts in your hand-off under "Upstream suggestions", or say "none".
+This is separate from "Frictions": look for these. Never post to GitHub. If
+the user agrees, the assistant may prepare a branch in the user's STACK clone
+with the fix, its tests and the change-log entry; the user commits, pushes
+and opens the pull request.
+
 ---
 
 ## Content formatting

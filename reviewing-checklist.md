@@ -154,6 +154,17 @@ You cannot test every combination. Test at least a couple of examples per path.
 ## Formatting and style
 
 - [ ] Every applicable rule in `style-guide.md` and `project/style-guide.md` followed
+- [ ] Every workaround for a STACK defect has an entry in STACK's change log,
+      or a draft in `project/stack-upstream/`; a
+      `[[todo tags="stack-workaround, <tag>"]]` block naming the defect, the
+      issue and what to restore; and a `/* <tag> */` comment at each line of
+      the workaround (style guide, "Workarounds for STACK defects"). Look for
+      unmarked ones too: code that avoids a library function the style guide
+      or STACK's essentials file would otherwise call for
+- [ ] Each STACK defect worked around, code repeated from other questions,
+      and STACK documentation that misled has an upstream suggestion drafted
+      in `project/stack-upstream/` and listed in the hand-off (style guide,
+      "Suggesting changes to STACK")
 - [ ] Explanatory comments in the code
 - [ ] Alt text on every image and figure
 - [ ] Conventions checked against `reference/showcase.xml`, NOT against
