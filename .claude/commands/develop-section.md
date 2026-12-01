@@ -112,7 +112,7 @@ rounds, then escalate to the user regardless of state.
   each with its draft in `project/stack-upstream/`, or say there were none.
   Say what each needs from the user (add the change-log entry to STACK, raise
   the issue), and offer to prepare a branch in their STACK clone for any they
-  want to fix (style guide, "Suggesting changes to STACK"). Never post to
+  want to fix (stack-upstream skill). Never post to
   GitHub.
 
 ## Step 9: when the user has worked through the todo list
@@ -129,8 +129,7 @@ The user resolves each note either in Moodle or by answering you.
 Then confirm none of this section's review notes remain:
 `grep -o '\[\[todo tags="[^"]*"' project/content/approved/<file>.xml | grep -vc stack-workaround`
 should be 0, unless the user has chosen to leave one open. Workaround blocks
-(tag `stack-workaround`) stay until STACK is fixed (style guide, "Workarounds
-for STACK defects").
+(tag `stack-workaround`) stay until STACK is fixed (stack-upstream skill).
 
 ## First section of a new chapter
 

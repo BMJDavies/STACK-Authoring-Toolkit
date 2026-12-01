@@ -193,9 +193,8 @@ task: do not pad the list, and do not file anything.
 
 Then go through the upstream suggestions: what each needs from the user (add
 the change-log entry to STACK, raise the issue), and offer to prepare a branch
-in their STACK clone for any they want to fix (style guide, "Suggesting
-changes to STACK"). Unlike frictions, these were looked for. Never post to
-GitHub.
+in their STACK clone for any they want to fix (stack-upstream skill). Unlike
+frictions, these were looked for. Never post to GitHub.
 
 Every "for your review" item that belongs to a single question also has a todo
 block in that question (style guide, "Notes for the human: `[[todo]]` blocks").

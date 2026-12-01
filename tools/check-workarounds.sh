@@ -22,7 +22,7 @@
 #
 # An entry is READY TO REMOVE when its version is a release number and the
 # STACK installed in this Moodle is at least that version: then restore the
-# plain code where it is used (style guide, "Workarounds for STACK defects").
+# plain code where it is used (stack-upstream skill).
 # Nothing is written anywhere.
 
 set -euo pipefail

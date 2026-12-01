@@ -175,10 +175,10 @@ the usual answer. Problems with the questions are findings, not frictions.
 Separately from frictions, look for changes STACK itself should make: a defect
 you worked around, hand-written code that repeats other questions or that any
 question on the topic would need, STACK documentation or an error message that
-misled you. Draft each one as the style guide says ("Suggesting changes to
-STACK"), in `project/stack-upstream/<id>.md`, and list it in your hand-off.
-Unlike frictions, these are worth looking for: a defect worked around silently
-is paid for again by every later author.
+misled you. Draft each one as the stack-upstream skill says, in
+`project/stack-upstream/<id>.md`, and list it in your hand-off. Unlike
+frictions, these are worth looking for: a defect worked around silently is paid
+for again by every later author.
 
 ## Hard rules
 

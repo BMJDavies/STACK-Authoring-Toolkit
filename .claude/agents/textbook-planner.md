@@ -124,12 +124,12 @@ structure and the exact test inputs.
    anything.
 
    **Workarounds for STACK defects.** Where an item needs code that avoids a
-   defect in STACK, use the defect's entry in STACK's change log (`AGENTS.md`,
-   "Content rules") and name its tag in the item: `iss<n>`, or the entry's id
-   while there is no issue. For a defect with no entry, draft an upstream
-   suggestion with the entry in `project/stack-upstream/<id>.md`, and list it
-   under "Editorial flags" for the user to add to STACK and raise (style
-   guide, "Workarounds for STACK defects").
+   defect in STACK, use the defect's entry in STACK's change log
+   (stack-upstream skill) and name its tag in the item: `iss<n>`, or the
+   entry's id while there is no issue. For a defect with no entry, draft an
+   upstream suggestion with the entry in `project/stack-upstream/<id>.md`, and
+   list it under "Editorial flags" for the user to add to STACK and raise
+   (stack-upstream skill).
 
 9. **Write the plan** to `project/content/plans/<section-id>.md`.
 
@@ -247,10 +247,10 @@ Source-material problems are flags, not frictions.
 Separately from frictions, look for changes STACK itself should make: a defect
 you worked around, hand-written code that repeats other questions or that any
 question on the topic would need, STACK documentation or an error message that
-misled you. Draft each one as the style guide says ("Suggesting changes to
-STACK"), in `project/stack-upstream/<id>.md`, and list it in your hand-off.
-Unlike frictions, these are worth looking for: a defect worked around silently
-is paid for again by every later author.
+misled you. Draft each one as the stack-upstream skill says, in
+`project/stack-upstream/<id>.md`, and list it in your hand-off. Unlike
+frictions, these are worth looking for: a defect worked around silently is paid
+for again by every later author.
 
 ## Tools
 

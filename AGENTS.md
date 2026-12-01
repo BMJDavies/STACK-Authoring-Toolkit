@@ -90,40 +90,9 @@ stopping (the reviewer with `reviewing-checklist.md` alone): STACK calls its
 checklist optional, and the kit's own rules stand on their own. Where STACK's checklist and the kit's style guide
 or checklist disagree, the kit's wins.
 
-STACK's guide to improving STACK itself is for every role: how to turn a
-defect you worked around, code repeated between questions, or documentation
-that misled you into a suggestion the user can raise. Read it in the same way,
-`master` first, then `dev`, when a question needs a workaround or you meet one
-of those:
-
-    curl -fsSL https://raw.githubusercontent.com/maths/moodle-qtype_stack/master/agents/stack_upstream.md
-    curl -fsSL https://raw.githubusercontent.com/maths/moodle-qtype_stack/dev/agents/stack_upstream.md
-
-Here the check is that what is returned begins with `# Improving STACK
-itself`. If both fail, tell the user and follow `style-guide.md`, "Suggesting
-changes to STACK", alone.
-
-STACK's change log for agents records each significant change in STACK, with
-the version that brought it, and each known defect, with its workaround (the
-format is in its `about` field). Read it before writing a workaround, and
-before relying on a feature newer than the installed STACK. If
-`STACK_CHANGELOG` in `project/project.conf` names a copy, read that one.
-Otherwise read `dev` first, which lists the changes made since the installed
-release, then `master`:
-
-    curl -fsSL https://raw.githubusercontent.com/maths/moodle-qtype_stack/dev/agents/changelog.json
-    curl -fsSL https://raw.githubusercontent.com/maths/moodle-qtype_stack/master/agents/changelog.json
-
-Here the check is that what is returned is JSON with a `changes` list. If both
-fail, tell the user, and write no workaround without a drafted entry
-(`style-guide.md`, "Workarounds for STACK defects"). `tools/check-workarounds.sh`
-reads the same copy.
-
-For the kit's maintainer: the essentials file and the review checklist are on
-`master` from STACK 4.15.0. `stack_upstream.md` and `changelog.json` are new
-in December 2026, and are on neither branch until STACK merges them; until
-then their curl commands fail. These are the only places the URLs appear,
-apart from the default in `tools/check-workarounds.sh`.
+For the kit's maintainer: both files are on `master` from STACK 4.15.0. These
+are the only places their URLs appear; STACK's change log and its guide to
+improving STACK are fetched as the stack-upstream skill says.
 
 `style-guide.md`, then `project/style-guide.md` if it exists, are the single
 source of truth for content conventions. Read them before writing or reviewing
@@ -177,11 +146,9 @@ author, which is the single habit that catches the most defects.
 - Each role reports the frictions it met with the kit or STACK, usually none.
   At the end of the run, raise them with the user and offer to discuss them or
   draft an issue or pull request (`docs/WORKFLOW.md`, "Frictions").
-- Each role also lists its upstream suggestions: changes STACK itself should
-  make, each drafted in `project/stack-upstream/<id>.md` for the user to
-  raise. Unlike frictions, these are looked for (`style-guide.md`,
-  "Suggesting changes to STACK"). Raise them with the user at the end of the
-  run, with the frictions.
+- Each role also lists its upstream suggestions for STACK, drafted in
+  `project/stack-upstream/`; raise them at the end of the run too
+  (stack-upstream skill).
 
 ## Procedures
 
@@ -204,12 +171,9 @@ question description (`kit-enrich` for the enricher). The format rules are in
 `style-guide.md`, "Notes for the human: `[[todo]]` blocks"; the user's side is
 in `docs/WORKFLOW.md`, "Your to-do list in Moodle".
 
-Code that avoids a defect in STACK is a workaround. Mark it as STACK's
-essentials file says: a `[[todo tags="stack-workaround, <tag>"]]` block and a
-`/* <tag> */` comment at the code, where the tag is `iss<n>` for GitHub issue
-`<n>`, or the defect's change-log id while there is no issue. They stay until
-STACK is fixed; `tools/check-workarounds.sh` reports which can be removed. The
-kit's rules are in `style-guide.md`, "Workarounds for STACK defects".
+Code that avoids a defect in STACK is a workaround, marked with a
+`stack-workaround` todo block that stays until STACK is fixed (stack-upstream
+skill).
 
 When the user answers in the conversation, change the XML, delete the block,
 re-validate and re-publish. When the user has edited in Moodle, pull their edits

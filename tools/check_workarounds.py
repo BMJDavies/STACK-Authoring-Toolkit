@@ -132,8 +132,8 @@ def main():
 
     for tag, where in unknown.items():
         print(f'== {tag}: no entry in the change log')
-        print('   Draft an upstream suggestion in project/stack-upstream/ (style guide,')
-        print('   "Suggesting changes to STACK"), or add the drafted entry to STACK. Used in:')
+        print('   Draft an upstream suggestion in project/stack-upstream/')
+        print('   (stack-upstream skill), or add the drafted entry to STACK. Used in:')
         for f, n in sorted(where.items()):
             print(f'     {f} ({n} mentions)')
         print()

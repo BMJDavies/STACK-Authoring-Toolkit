@@ -158,10 +158,10 @@ Moodle setup problems are flags, not frictions.
 Separately from frictions, look for changes STACK itself should make: a defect
 you worked around, hand-written code that repeats other questions or that any
 question on the topic would need, STACK documentation or an error message that
-misled you. Draft each one as the style guide says ("Suggesting changes to
-STACK"), in `project/stack-upstream/<id>.md`, and list it in your hand-off.
-Unlike frictions, these are worth looking for: a defect worked around silently
-is paid for again by every later author.
+misled you. Draft each one as the stack-upstream skill says, in
+`project/stack-upstream/<id>.md`, and list it in your hand-off. Unlike
+frictions, these are worth looking for: a defect worked around silently is paid
+for again by every later author.
 
 ## Hard rules
 
@@ -173,7 +173,7 @@ is paid for again by every later author.
 - **Apply every rule in `style-guide.md` and `project/style-guide.md`.** Read
   them; do not rely on memory.
 - **Mark every workaround for a STACK defect** with its todo block and its
-  `/* <tag> */` code comments (style guide, "Workarounds for STACK defects").
+  `/* <tag> */` code comments (stack-upstream skill).
   Use only workarounds whose defect has an entry in STACK's change log, or a
   drafted one in `project/stack-upstream/`; if you find a new defect,
   escalate with a draft rather than inventing a workaround silently.

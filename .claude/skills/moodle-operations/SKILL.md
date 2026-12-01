@@ -275,7 +275,7 @@ user. Never begin a kit tag with `bulktest`: the bulk tester adds nothing to a
 question that already has such a block.
 
 **Blocks tagged `stack-workaround`** mark code that avoids a STACK defect, and
-stay until STACK is fixed (style guide, "Workarounds for STACK defects"). After
+stay until STACK is fixed (stack-upstream skill). After
 every STACK upgrade, and whenever asked, run
 
 ```bash
