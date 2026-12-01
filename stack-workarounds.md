@@ -84,7 +84,7 @@ that uses it:
 
 - Issue: https://github.com/maths/moodle-qtype_stack/issues/1901
 - Upstream: 2026080600
-- Status: fixed in dev
+- Status: removed
 - Found: 2026-10-11, Chapter 5 plans of the Axler project
 - Fix: https://github.com/maths/moodle-qtype_stack/commit/b893fbebd (PR #1902, merged 2026-10-14); released in STACK 4.14.0 (2026101500) (checked 2026-11-10)
 
@@ -114,7 +114,7 @@ and drop any node that exists only to keep `[]` away from the library.
 
 - Issue: https://github.com/maths/moodle-qtype_stack/issues/1903
 - Upstream: 2026080600
-- Status: fixed in dev
+- Status: removed
 - Found: 2026-10-11, Chapter 5 plans of the Axler project (5D convention D5)
 - Fix: https://github.com/maths/moodle-qtype_stack/commit/da356ef91 (PR #1904, merged 2026-10-14; more tests in 4f1304ac7); released in STACK 4.14.0 (2026101500) (checked 2026-11-10)
 
@@ -143,7 +143,7 @@ and reject the zero vector separately, which `eigenvectorp` does itself.
 
 - Issue: https://github.com/maths/moodle-qtype_stack/issues/1912
 - Upstream: 2026080600
-- Status: fixed in dev
+- Status: removed
 - Found: 2026-10-05, Section 3F of the Axler project; diagnosed 2026-10-14
 - Fix: https://github.com/maths/moodle-qtype_stack/commit/cb8b6fc25 (PR #1915, merged 2026-10-14); released in STACK 4.14.0 (2026101500) (checked 2026-11-10)
 
@@ -185,7 +185,7 @@ unmarked.
 
 - Issue: https://github.com/maths/moodle-qtype_stack/issues/1911
 - Upstream: 2026080600
-- Status: fixed in dev
+- Status: removed
 - Found: 2026-10-05, Section 3E of the Axler project; reviewed 2026-10-14
 - Fix: https://github.com/maths/moodle-qtype_stack/commit/25245141e (PR #1914, merged 2026-10-14; the numerical input's `realnum` option); released in STACK 4.14.0 (2026101500) (checked 2026-11-10)
 - Marker: `validator:validate_numeric`
@@ -216,9 +216,9 @@ keep the validator. Run `test-question.sh` on each file changed.
 
 - Issue: https://github.com/maths/moodle-qtype_stack/issues/1931
 - Upstream: 2026101500
-- Status: fixed in dev
+- Status: removed
 - Found: 2026-10-14 (complex, 5B of the Axler project) and 2026-10-19 (real surds, 5D); raised 2026-10-19
-- Fix: https://github.com/maths/moodle-qtype_stack/commit/3e48f8645 (`ATSet`, PR #1932) and 7499b1b66 (`ATSets`, PR #1933), merged 2026-10-19 to 2026-10-21; not in a release yet: in no tag up to v4.14.0, so expected in 4.15.0 (checked 2026-11-10)
+- Fix: https://github.com/maths/moodle-qtype_stack/commit/3e48f8645 (`ATSet`, PR #1932) and 7499b1b66 (`ATSets`, PR #1933), merged 2026-10-19 to 2026-10-21; released in 2026111800 (tag v4.15.0, 2026-11-19) (checked 2026-11-27)
 
 **Defect.** In `stack/maxima/stackmaxima.mac`, `ATSet` (reached from
 `ATAlgEquiv` when both arguments are sets) simplifies each element with
@@ -249,9 +249,9 @@ the set it compared with, as each question's todo block lists.
 
 - Issue: https://github.com/maths/moodle-qtype_stack/issues/1944
 - Upstream: 2026101500
-- Status: fixed in dev
+- Status: removed
 - Found: 2026-10-18, Section 6B plan of the Axler project (finding 17(b)); drafted 2026-10-27 in the 7D plan as `stack-wa-orthonormal-hermitian`; raised 2026-10-28
-- Fix: https://github.com/maths/moodle-qtype_stack/commit/33d27065a (PR #1946, merged 2026-11-10; covers the single-column case, and conjugates in the second slot as the workaround does); not in a release yet: in no tag up to v4.14.0, so expected in 4.15.0 (checked 2026-11-10)
+- Fix: https://github.com/maths/moodle-qtype_stack/commit/33d27065a (PR #1946, merged 2026-11-10; covers the single-column case, and conjugates in the second slot as the workaround does); released in 2026111800 (tag v4.15.0, 2026-11-19) (checked 2026-11-27)
 
 **Defect.** The linear algebra functions use the real dot product on complex
 vectors, never the conjugate transpose. In `stack/maxima/contrib/matrix.mac`
@@ -339,9 +339,9 @@ the fix is installed, set the status to `removed` and drop the rule.
 
 - Issue: https://github.com/maths/moodle-qtype_stack/issues/1966
 - Upstream: 2026101500
-- Status: fixed in dev
+- Status: removed
 - Found: 2026-11-01, Section 7F plan of the Axler project (finding 1; drafted there as `stack-wa-denest-after-radcan`); raised 2026-11-13
-- Fix: https://github.com/maths/moodle-qtype_stack/commit/ecb0a8571 (PR #1968, merged 2026-11-15: `stack/maxima/assessment.mac`, `algebraic_equivalence`, `sqrtdenest` to a fixed point before `trigsimp`/`radcan`; passes all 61 cases below). Also https://github.com/maths/moodle-qtype_stack/commit/d37db43eb (2026-11-15): `sqrtdenest` allowed in teacher code (`security-map.json`, `f` to `t`). Both are on dev (2026101600, checked 2026-11-16), not in master (2026101500), so in the next release
+- Fix: https://github.com/maths/moodle-qtype_stack/commit/ecb0a8571 (PR #1968, merged 2026-11-15: `stack/maxima/assessment.mac`, `algebraic_equivalence`, `sqrtdenest` to a fixed point before `trigsimp`/`radcan`; passes all 61 cases below). Also https://github.com/maths/moodle-qtype_stack/commit/d37db43eb (2026-11-15): `sqrtdenest` allowed in teacher code (`security-map.json`, `f` to `t`). Both released in 2026111800 (tag v4.15.0, 2026-11-19) (checked 2026-11-27)
 
 **Defect.** `ATAlgEquiv` misses many denestable nested radicals. In
 `stack/maxima/assessment.mac`, `algebraic_equivalence` applies `radcan`
@@ -409,8 +409,7 @@ accepts this (user, 2026-11-16, Ch8_B decision 33 (a)): only a nested
 radical typed on purpose meets it, so no workaround is applied and no todo
 block is added. The cases are candidates for the issue branch.
 
-**Restore.** Both fixes reach the same release, the first with a version
-larger than 2026101500 (dev is 2026101600). `tools/check-workarounds.sh`
+**Restore.** Both fixes are in 2026111800 (tag v4.15.0, 2026-11-19). `tools/check-workarounds.sh`
 reports the entry READY TO REMOVE once the installed version is larger than
 `Upstream`. Then, in every question carrying the todo block:
 
@@ -428,7 +427,315 @@ reports the entry READY TO REMOVE once the installed version is larger than
 3. Re-run `tools/test-question.sh`: the tests that needed the workaround
    (the nested-radical correct answers) must still pass.
 
+**Not covered: radicals nested three deep.** The fix in 2026111800
+denests two levels but not three. `ATAlgEquiv(sqrt(2+4*sqrt(19+6*sqrt(10))),
+2+sqrt(10))` is false, although the inner `sqrt(19+6*sqrt(10))` is
+`3+sqrt(10)`; `sqrtdenest` of the student's answer first makes it true.
+Found 2026-11-29 (Axler project, Ch7_F_further, 7F_P11b prt4: 6 of 3,402
+correct δ built from a nested-radical ans1). The Axler project accepts this
+(user, 2026-11-29): the restore stands, and the plain `AlgEquiv` is kept. The
+cases are in STACK's `tests/fixtures/answertestfixtures.class.php` ("Radicals
+nested three deep (issue 1966)") as expected failures (-3), on the user's
+`dev` clone; they are candidates for the upstream issue.
+
 The rank and zero tests above ("Not covered") are not changed by the fix.
 From that release a question could apply `sqrtdenest` itself before them,
 but the Axler project has accepted the limitation (Ch8_B decision 33 (a)),
 so leave them as they are unless the user decides otherwise.
+
+### stack-wa-include-block-locals
+
+- Issue: none, fixed in dev
+- Upstream: 2026111800
+- Status: fixed in dev
+- Found: 2026-11-27, re-validating the Axler project's approved files on STACK 2026111800
+- Fix: https://github.com/maths/moodle-qtype_stack/commit/b81ba2211 (`stack/maximaparser/MP_classes.php`, `is_global`: initialised block locals and loop variables are local)
+
+**Defect.** The contents of a `stack_include` are expanded into the
+question variables, and STACK counts the block locals of the included code as
+names the question assigns. `matrix.mac` contains
+`block([…, scalarmatrixp:false], …)`, so for every question that includes it
+`get_variable_usage()['write']` contains `scalarmatrixp`, and STACK warns
+that students are permitted to type a variable the question uses. Only a
+warning in STACK, but the kit's lint (`tools/validate-questions.php`, which
+uses `get_variable_usage`) fails the question.
+
+**Workaround.** In the kit, not in any question: the lint skips the name
+`scalarmatrixp`, with a comment naming this entry. No question carries a
+todo block or a code comment for it.
+
+**Restore.** Once a release with the fix is installed, delete the exemption
+in `tools/validate-questions.php` and set this entry to `removed`.
+
+### stack-wa-ntrig-constantp
+
+- Issue: none, fixed in dev
+- Upstream: 2026111800
+- Status: fixed in dev
+- Found: 2026-11-27, re-validating the Axler project's Section 5B on STACK 2026111800
+- Fix: https://github.com/maths/moodle-qtype_stack/commit/b81ba2211 (new `stack/maxima/ntrigloc.lisp`, loaded from `stackmaxima.mac`)
+
+**Defect.** The trigonometric rules STACK 2026111800 loads (`ntrigloc.mac`)
+make Maxima stop treating `sin`, `cos`, `tan`, `cot`, `sec` and `csc` as
+mathematical operators, so `constantp(cos(2))` is `false` (expected `true`).
+As a result `polynomialp(z^2-2*cos(2)*z+1, [z])` is `false` (expected
+`true`): a polynomial whose coefficients contain trigonometric values of
+constants is rejected.
+
+**Workaround.** Give `polynomialp` its own coefficient test, which does not
+use `constantp`:
+
+    polynomialp(p, [z], lambda([t], freeof(z, t)))
+
+**Restore.** Once a release with the fix is installed:
+
+    polynomialp(p, [z])
+
+### stack-wa-conjugate-roots
+
+- Issue: none, not yet raised
+- Upstream: 2026111800
+- Status: open
+- Found: 2026-11-28, reviewing the Axler project's Section 7E on STACK 2026111800 (pass-2026111800)
+- Fix: none yet
+
+**Defect.** The orthogonality predicates in `stack/maxima/contrib/matrix.mac`
+(`orthonormal_columnsp`, `orthogonal_columnsp`, `orth_matrixp`, compiled from
+`stack/maximasrc/linearalgebra/predicates/orthogonal_predicates.mac`) build the
+Gram matrix in `_orthogonal_check_matrix` as `transpose(M).conjugate(M)` on the
+raw entries, then test it with `radcan`. Maxima does not reduce the conjugate
+products of roots of non-real numbers: `conjugate(sqrt(-%i))` becomes
+`(-1)^(1/4)`, and `radcan` does not simplify `(-1)^(1/4)*sqrt(-%i)` to 1, while
+`conjugate(sqrt(%i))` stays unevaluated. So a column of norm 1 with such an
+entry is reported not unit: with `u: [2*%i-2, 2*%i-2]`,
+`orthonormal_columnsp(transpose(matrix(u/sqrt(u.u))))` is `false` (expected
+`true`). The fix for stack-1944 (33d27065a) did not cover this; the workaround
+it replaced applied `rectform` first.
+
+`rectform` alone is not a fix: it turns a phase such as `exp(%i)` into
+`cos(1)+%i*sin(1)`, and `radcan` leaves `sin(1)^2+cos(1)^2` unreduced, so
+columns which the plain predicate gets right are then reported not unit
+(found reviewing Section 7E, 2026-11-28).
+
+**Workaround.** Two forms, depending on how many columns the predicate tests at
+once.
+
+For a predicate applied to one column at a time (as in Section 7E, where
+`orthonormal_columnsp` is applied to each single-column answer separately),
+accept the column if either the plain predicate or the predicate on its
+`rectform` accepts it:
+
+    (orthonormal_columnsp(M) or orthonormal_columnsp(rectform(M)))
+    (orthogonal_columnsp(M) or orthogonal_columnsp(rectform(M)))
+
+In Section 7E (124,327 cases) it never accepted a column that is not unit,
+never gave a worse route than the stack-1944 workaround it replaced, and gives
+full marks to some correct answers that both that workaround and the plain
+predicate reject, for example B with phase `sqrt(%i)` and C with the same phase
+written `(1+%i)/sqrt(2)`.
+
+For a predicate that tests a whole matrix (`orth_matrixp`, or
+`orthonormal_columnsp` on several columns), that form is not enough: a correct
+matrix with an `exp(%i*t)` phase on one column and a root of a non-real number
+(such as `sqrt(-%i)`) on another fails on `M` (the root column) and on
+`rectform(M)` (the exp column). Section 7F's reviewer found 1,350 of 41,400
+answers to 7F_P18b that scored worse than the stack-1944 workaround this way.
+Applying `rectform` column by column (the predicate on every matrix obtained
+from `M` by replacing any subset of its columns by their `rectform`) fixes
+that, but still fails when one column carries both kinds of phase multiplied
+together (for example `exp(%i/2)*sqrt(-%i)` times an eigenvector): that column
+fails both raw and in `rectform`. The re-review of 7F_P18b found 740 of 19,302
+answers worse than the stack-1944 workaround this way.
+
+So, for a whole-matrix predicate, accept if any of three checks accepts:
+
+1. the column-by-column form: for two columns,
+   `some(lambda([MM], P(MM)), [M, rectform(M), addcol(rectform(col(M,1)), col(M,2)), addcol(col(M,1), rectform(col(M,2)))])`;
+2. `P(matrixmap(polarform, M))`, which writes each entry as `r*exp(%i*t)`
+   and so handles products of the two kinds in one column;
+3. the check the question used before STACK 2026111800 (its stack-1944
+   workaround, from the approved file or git history), brought into the
+   feedback variables under its own name, so that no answer accepted before
+   is lost.
+
+Each check tests a matrix equal in value to `M`, so none can accept a wrong
+answer. In 7F_P18b, where the pre-pass check was `isop`:
+
+    isop_prepass: lambda([MM], block([nq], nq: length(MM[1]), is(ratsimp(radcan(rectform(ctranspose(MM) . MM))) = ident(nq))));
+    onb: some(lambda([MM], orth_matrixp(MM)), [BB, rectform(BB), addcol(rectform(col(BB,1)), col(BB,2)), addcol(col(BB,1), rectform(col(BB,2)))]) or orth_matrixp(matrixmap(polarform, BB)) or isop_prepass(BB);
+
+In 7F_P18b (2026-11-29; 15 random draws of the question, seeds used by both
+earlier comparisons and five new ones; 14,289 answers: one phase kind per
+column, the two kinds across columns, the two kinds multiplied in one column,
+one phase written two ways in a column, hand-normalised columns
+`x/sqrt(x1*conjugate(x1)+x2*conjugate(x2))`, and non-unit, non-orthogonal and
+non-unitary answers), against the stack-1944 workaround: no route worse,
+3,299 better (3,284 to full marks, 15 unitary non-eigenvector answers to the
+standard-basis diagnostic), and no answer that is not unitary accepted
+(checked numerically). Of the accepted answers, 1,274 are accepted only by the
+`polarform` check and 44 only by the pre-pass check.
+
+Gaps: 1,381 unitary answers are still rejected, by this form and by the
+stack-1944 workaround alike. 1,320 of them write a phase as
+`cos(t)+%i*sin(t)` in some column (even alone: `radcan` leaves
+`sin(1)^2+cos(1)^2` in every form); 45 are hand-normalised columns whose
+conjugate stays unevaluated (`conjugate((-1)^(1/6))`, from `%i^(1/3)`); 16 are
+`exp(%i*%pi/7)/(-1)^(1/4)` columns. The reviewer's own run (2026-11-29; five
+further draws, 3,025 answers) agreed: no route worse, 613 better, nothing
+non-unitary accepted, 1,072 unitary answers rejected by both. Besides the
+first two kinds, 132 of these multiply an `exp(%i*t)` phase by a higher root
+of a non-real number in one column, such as `%i^(1/5)` (which Maxima writes
+`(-1)^(1/10)`), `(-%i)^(1/3)` or `(3+4*%i)^(1/4)/5^(1/4)` (with `%i^(1/5)`
+most such products are rejected, with the other two most are accepted). A correct answer never needs any of
+these forms: the phase can be left out.
+
+In 7B_P03b (Section 7B, 2026-11-29) the predicates take a list of two
+vectors, `orthonormal_columnsp([e1v, e2v])` for full marks and
+`orthogonal_columnsp([e1v, e2v])` for the "orthogonal, not unit" diagnostic,
+and both get the three checks. With two vectors the column-by-column form is
+`some(lambda([LL], P(LL)), [[e1v, e2v], [rectform(e1v), rectform(e2v)], [rectform(e1v), e2v], [e1v, rectform(e2v)]])`,
+every choice of vectors; the `polarform` check is
+`P([map(polarform, e1v), map(polarform, e2v)])`; the pre-pass check is the
+question's inner products (`ip`, renamed `ip_prepass`, and `n11`, `n22`,
+`n12`), giving `is(n11 = 1 and n22 = 1 and n12 = 0)` and `is(n12 = 0)`.
+Against the live question (12 random draws, 10,396 answers of the kinds
+above, both orders of the eigenvalues, plus non-unit multiples, two
+eigenvectors for one eigenvalue and wrong directions): no route worse, 5,210
+better (5,207 from "orthogonal, not unit" to full marks, 3 from "not
+orthogonal" to full marks), no non-unitary answer accepted and no
+non-orthogonal pair called orthogonal (checked in floating point in Maxima,
+and in Python for the 216 Maxima left undetermined). Of the accepted, 1,392
+are accepted only by the `polarform` check and 24 only by the pre-pass
+check. 1,284 unitary answers are still sent to the "orthogonal, not unit"
+diagnostic, by live too: 1,140 write a phase as `cos(t)+%i*sin(t)`, 72 are
+hand-normalised with an unevaluated conjugate, and 72 multiply an
+`exp(%i*t)` phase by `%i^(1/5)` in one vector. The reviewer's own run
+(2026-11-29; 12 further draws, 17,448 answers, compared with live and with
+the pre-pass question) agreed: no route worse than either, 8,591 better than
+live and 4,607 better than pre-pass (all from "orthogonal, not unit" to full
+marks), nothing non-unitary accepted and no non-orthogonal pair called
+orthogonal. 1,966 unitary answers are rejected by all three: 960
+trig-written phases, 360 hand-normalised with an unevaluated conjugate, 408
+an `exp(%i*t)` phase times `%i^(1/5)` in one vector, and 238 other
+products of an `exp` phase and a root in one vector (`%i^(1/3)`,
+`sqrt(-1-%i)/2^(1/4)`), or an `exp(%i*%pi/9)` phase on one vector with a
+root of a non-real number on either.
+
+In 7D_P04b (Section 7D, 2026-11-30) the student types the operator matrix
+`ans1` itself, not its eigenvectors, and `orth_matrixp(ans1)` is the "unitary"
+half of full marks (`un1`, then `un1ev1: is(un1 and ev1)`); it gets the three
+checks as in 7F_P18b, with `ans1` for `BB`, and the pre-pass check is the
+question's stack-1944 code from `570da7e`, `isop` renamed `isop_prepass` and
+moved from the question variables to the prt1 feedback variables. `on2`
+(part (b)) is left alone: its validator rejects `%i`. Here the phases sit in
+the off-diagonal entries, as `c*w` and `c*conjugate(w)` written out by the
+student with `c = (la1-la2)/2` complex, so both columns carry them. Against
+live (12 random draws, 9,012 answers: each phase kind alone, written in the
+conjugate entry as its conjugate, its reciprocal or `rectform`; the two kinds
+across the columns, such as `exp(%i*%pi/8)` and `(-%i)^(1/4)`; both kinds
+multiplied in one entry; hand-normalised forms with `conjugate()`, which this
+question does not forbid; non-unit multiples, unitary matrices with the wrong
+eigenvalues, oblique projections, triangular and unconjugated forms; both
+orders of the eigenvalues): no graded route worse than live or than the
+pre-pass question; 3,458 better than live and 1,298 better than pre-pass
+(all from "eigenvectors not orthogonal" to full marks); no non-unitary matrix
+accepted by any version (checked in Python in floating point, and by
+construction). Of the accepted, 1,126 are accepted only by the column-by-column
+form, 92 only by the `polarform` check and 1,304 only by the pre-pass check.
+Live is worse than pre-pass on 2,160, all repaired. One cost: 120
+hand-normalised answers whose `conjugate()` wraps a root of a non-real number
+(for example `x/sqrt(x1*conjugate(x1)+x2*conjugate(x2))` with
+`x = (1, sqrt(-%i))`) do not finish in the CAS (more than 40 s; the
+`polarform` check and the pre-pass check never return, the column-by-column
+form takes 32 s), so the PRT times out where live gives "wrong eigenvalues"
+(`ev1` is false on them in every version, so the mark is 0 either way); the
+pre-pass question timed out on the same 120. Still rejected by all three
+versions: 652 unitary answers that write the conjugate entry as
+`exp(-%i*t)*sqrt(%i)` (Maxima makes it `(-1)^(1/4)`) times an `exp` phase,
+where the `polarform` check fails because the complex `c` leaves sums such as
+`atan(2)+atan(1/2)` unreduced; and, through `ev1` (the same code in all
+three, outside this workaround), 480 trig-written phases, 120
+`(3+4*%i)^(1/4)/5^(1/4)` phases and the 120 hand-normalised answers. Besides
+these, Maxima rewrites `(-%i)^(1/3)` as `-%i^(1/3)` and `(-%i)^(1/5)` as
+`-%i^(1/5)`, which is not the principal value, so 2,006 answers built with
+them are not unitary once simplified and are rejected by all three (a Maxima
+convention, the same in every version). The reviewer (2026-11-30) reproduced
+these counts from the author's output files, and in a separate run of 342
+matrices (three eigenvalue pairs, three eigenvectors, both orders, 19 pairs
+of off-diagonal phases: near-unitary ones off by factors down to 1 + 10^-6,
+right eigenvalues but not normal, mismatched branches, and tests 7 and 8) found no matrix that is not unitary accepted by any of
+the three checks.
+
+In 7D_P09b (Section 7D further, 2026-11-30) the student types an operator
+`ans1` with given eigenvalues that is *not* unitary, so `orth_matrixp(ans1)`
+is the diagnostic: a unitary `ans1` that the predicate misses gets full marks
+in part (a), and part (b) misses the feedback that (a) is unitary. `un1` is
+defined in the feedback variables of both prt1 and prt2, and each gets the
+three checks as in 7D_P04b (`isop_prepass` from `570da7e`, in each PRT).
+Against live (12 random draws, 9,276 answers per version, the Ch7_D bank with
+`v = (0, 1)` in (b), plus triangular matrices with phases above the
+diagonal): no graded route worse than live or than the pre-pass question in
+either PRT; 3,458 (prt1) and 3,523 (prt2) better than live, 1,298 and 1,339
+better than pre-pass (unitary answers now sent to the diagnostic instead of
+full marks, and in (b) to "(a) is unitary"); live worse than pre-pass on
+2,160 and 2,184, all repaired; the predicate never true on a matrix that is
+not unitary, in any version (Python, floating point). Of the unitary answers
+accepted, 1,137 only by the column-by-column form, 117 only by the `polarform`
+check, 1,324 only by the pre-pass check. 96 hand-normalised answers with
+`conjugate()` around a root of a non-real number do not finish in 40 s in the
+draft or the pre-pass question (live finishes, with "wrong eigenvalues": mark
+0 in every version), and 24 more in all three. Unitary answers still missed
+by all three: 480 trig-written phases, 652 products whose conjugate entry is
+`exp(-%i*t)*sqrt(%i)`, 108 `(3+4*%i)^(1/4)/5^(1/4)` phases, the 96
+hand-normalised ones, and 83 unitary answers with the wrong eigenvalues
+(part (b) only).
+
+In 7D_P10b no change was made. Its predicate is applied to
+`ratsimp(rectform(A + %i*B))`, already in `rectform`, so no root of a
+non-real number reaches `_orthogonal_check_matrix`. Against the pre-pass
+question (1,156 pairs of self-adjoint matrices, reflections and commuting
+pairs written with each phase kind, both PRTs): no route differs. 173
+correct pairs are rejected by both (phases that `rectform` turns into
+`cos`/`sin` of non-special angles, such as `exp(%i)`, `exp(%i*%pi/7)`,
+`(3+4*%i)^(1/4)/5^(1/4)`); on a sample of 23 of them none of the three checks,
+applied to the same argument, accepts.
+
+In 7D_P12b (2026-11-30) `orth_matrixp(ans1)` is the "unitary" node of full
+marks. Only two of the three checks are used: the column-by-column form and
+the pre-pass check (`isop_prepass` from `570da7e`). The `polarform` check is
+left out: each entry of `S` mixes the phases of `Sv` and `Sw`, so `polarform`
+takes arguments of sums, and with it 134 of 417 answers tried (32%) did not
+finish in 40 s and 2 more raised a CAS error; 17 of these live grades
+correctly (answers that are not unitary, which live sends to the feedback
+that S is not unitary, prt1-4-T), while across 712 answers
+that finished it accepted none that the other two reject. With the two
+checks, against live and the pre-pass question (12 random draws, 4,896
+answers per version: `S = (b v + c w) v^* + phi (-conj(c) v + conj(b) w) w^*`
+with phases on `c` and `phi` of each kind, the two kinds on `c` and `phi`,
+both multiplied in one, written with `conjugate()`, the question's own
+answers, unitary with `conj(b)` or another value, and non-unitary ones): no
+route worse than live or pre-pass; 1,548 better than live, 1,404 better than
+pre-pass; live worse than pre-pass on 636 and better on 492; no answer that
+is not unitary accepted; no timeouts. Of the accepted, 1,404 only by the
+column-by-column form. Still rejected by all three versions: 1,692 unitary
+answers: 396 with a trig-written phase, 612 with an `exp` phase on one of
+`c`, `phi` and a root of a non-real number on the other, 312 with both kinds
+multiplied in one phase, 204 with roots on both, 96 with a higher root
+(`%i^(1/5)`, `(3+4*%i)^(1/4)/5^(1/4)`) and a plain phase, 24 written with
+`conjugate()`, and 48 unitary answers with the wrong value of
+`<Sv, v>`.
+
+**Restore.** Once a release whose `_orthogonal_check_matrix` reduces such
+conjugate products (for example by applying `rectform` before `conjugate` and
+simplifying trigonometric values) is installed: replace each marked
+`(P(M) or P(rectform(M)))`, and each marked whole-matrix line
+(`some(lambda([MM], P(MM)), [...]) or P(matrixmap(polarform, M)) or <pre-pass check>`),
+by `P(M)`; delete the marked definition of the pre-pass check (in 7F_P18b,
+7D_P04b, 7D_P09b (both PRTs) and 7D_P12b, `isop_prepass`; in 7B_P03b, `ip_prepass`, `n11`, `n22` and `n12`);
+and re-validate. In 7F_P18b this gives `onb: orth_matrixp(BB)`; in 7B_P03b,
+`onC: orthonormal_columnsp([e1v, e2v])` and `ogC: orthogonal_columnsp([e1v, e2v])`;
+in 7D_P04b, `un1: orth_matrixp(ans1)` (tests 7 and 8 then fail while the
+defect remains); in 7D_P09b, `un1: orth_matrixp(ans1)` in prt1 and prt2
+(tests 7 and 8 then fail); in 7D_P12b, whose marked line has only two
+checks (`some(...) or isop_prepass(ans1)`), `u1: orth_matrixp(ans1)` (tests
+8 and 9 then fail).

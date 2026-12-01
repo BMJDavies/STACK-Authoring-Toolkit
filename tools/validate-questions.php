@@ -185,6 +185,12 @@ function kit_lint(string $xmlfile): int {
             }
             foreach (kit_written_names($src) as $v) {
                 $own[$v] = true;
+                // stack-wa-include-block-locals: STACK counts the block locals of an included
+                // library, such as matrix.mac's block([..., scalarmatrixp:false], ...), as names
+                // the question assigns. Delete this exemption once a release with the fix is installed.
+                if ($v === 'scalarmatrixp') {
+                    continue;
+                }
                 $kinds = [];
                 foreach ((array)($secmap[$v] ?? []) as $kind => $level) {
                     if ($level === 's') {
