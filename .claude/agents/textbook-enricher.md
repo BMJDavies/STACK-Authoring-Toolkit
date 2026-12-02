@@ -230,6 +230,11 @@ allowed. Re-validate after adding them.
 - Routing-node false feedback. It stays empty.
 - Question `<name>` values. Ever. Publishing matches slots by name, so after a
   rename the push refuses until the old question is removed from the quiz.
+- `stack-workaround` blocks and their `/* <tag> */` comments, unless you have
+  been asked to remove a workaround that `tools/check-workarounds.sh` reports
+  as ready to remove. Then restore the plain code that the block names, delete
+  the block and the comments, and validate. The question changes, so ask
+  before re-publishing (stack-upstream skill).
 
 ## No-op is a valid outcome
 
@@ -257,6 +262,16 @@ report it with its cost: a re-run, a workaround, a guess. A workaround counts
 even when it worked. Report only what happened; be adversarial towards the
 questions, not the kit. "None" is the usual answer. Grading defects are
 findings, not frictions.
+
+## Upstream suggestions
+
+Separately from frictions, look for changes STACK itself should make: a defect
+you worked around, hand-written code that repeats other questions or that any
+question on the topic would need, STACK documentation or an error message that
+misled you. Draft each one as the stack-upstream skill says, in
+`project/stack-upstream/<id>.md`, and list it in your hand-off. Unlike
+frictions, these are worth looking for: a defect worked around silently is paid
+for again by every later author.
 
 ## Concurrency, for whoever dispatches you
 
@@ -303,5 +318,9 @@ PRTs probed: <the two or three riskiest, named>
 
 Frictions (every outcome):
 - <kit | STACK>: <what happened>. Cost: <re-run, workaround, guess>.
+  (or "none")
+
+Upstream suggestions:
+- project/stack-upstream/<id>.md: <one line: defect, library function or docs>
   (or "none")
 ```

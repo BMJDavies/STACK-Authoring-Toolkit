@@ -154,6 +154,17 @@ Approved files may carry open blocks. They do not affect students, and the
 question can be published while the user decides. List them with
 `grep -l '\[\[todo' project/content/approved/*.xml`.
 
+### Workarounds for STACK defects
+
+Code that avoids a defect, or a missing feature, in STACK is a workaround.
+Use one only when the defect has an entry in STACK's change log, or a drafted
+one in `project/stack-upstream/`. Mark it as STACK's essentials file says: a
+`stack-workaround` todo block naming what to restore, and a `/* <tag> */`
+comment at each line of the code. These blocks are not review notes; they
+stay until STACK is fixed. Every role also suggests changes STACK itself
+should make: a defect worked around, code repeated between questions, or
+documentation that misled. The details are in the stack-upstream skill.
+
 ---
 
 ## Content formatting
