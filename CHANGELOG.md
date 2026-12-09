@@ -4,6 +4,19 @@ What changed in each release of the kit, newest first. The version in `VERSION`
 matches the newest entry here, and each release is tagged in git as `v<version>`.
 When a release needs you to change an existing project, `docs/UPGRADING.md` says how.
 
+## Unreleased
+
+- New `question-bank` skill, with `tools/import-questions.sh` and
+  `tools/export-questions.sh`: import a file into a question category named by
+  course, bank and category, and export a category, a quiz or chosen questions,
+  with no quiz needed.
+- Exports now include the whole STACK question. `sync-from-moodle.php`, which
+  it replaces, wrote STACK questions without their question variables, inputs,
+  PRTs or version stamp (`docs/UPGRADING.md`).
+- Every tool that imports checks that its category exists before it writes, so
+  a `project.conf` copied from another machine stops with a message instead of
+  leaving questions in a category that is not there.
+
 ## 0.1.0
 
 The first public release, under the GNU GPL v3 or later (`LICENSE`).

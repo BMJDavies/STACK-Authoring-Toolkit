@@ -24,7 +24,7 @@ require_once($CFG->dirroot . '/question/engine/bank.php');
 require_once($CFG->dirroot . '/question/format/xml/format.php');
 require_once($CFG->dirroot . '/mod/quiz/locallib.php');
 require_once($CFG->dirroot . '/mod/quiz/lib.php');
-// tools/lib/publish.php, copied beside this script by push-review.sh.
+// tools/lib/qbank.php, copied beside this script by kit_php (tools/lib/project.sh).
 require(preg_replace('/\.php$/', '_lib.php', __FILE__));
 
 // --- Config: review qbank (supplied by tools/push-review.sh) ----------------
@@ -50,6 +50,7 @@ if (!$xmlfile || !file_exists($xmlfile) || !$quizid || !$categoryid || !$context
 }
 
 kit_require_importasversion();
+kit_check_category($categoryid, $contextid);
 
 $admin = get_admin();
 \core\session\manager::set_user($admin);

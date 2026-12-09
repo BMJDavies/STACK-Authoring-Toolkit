@@ -9,6 +9,17 @@ Every operation runs inside the Moodle Docker container. Container names, ids
 and URLs all come from `project/project.conf`. The shell wrappers read that file
 for you: do not hardcode an id into a command.
 
+To import into, or export from, a question category by name, with no quiz
+(round trips through Moodle, files from outside the project), see the
+`question-bank` skill. Scripts with no wrapper of their own run with
+`tools/moodle-php.sh <script.php> [args]`, which puts the shared library
+`tools/lib/qbank.php` beside them.
+
+Every tool that imports checks first that its category exists and belongs to
+the context it is paired with, and stops otherwise. Ids are machine-local: a
+`project.conf` copied from another machine fails here rather than leaving
+questions in a category nobody can see.
+
 ## Fast check, during authoring
 
 ```bash
@@ -213,11 +224,12 @@ whether a JSXGraph figure is mathematically right, dropdown usability.
 If someone edits a question in the Moodle UI, the repo is now stale:
 
 ```bash
-docker cp tools/sync-from-moodle.php <container>:/tmp/sync.php
-docker exec <container> php /tmp/sync.php <quizid> /tmp/export.xml
-docker cp <container>:/tmp/export.xml project/content/approved/<filename>.xml
+tools/export-questions.sh --quiz=<quizid> -o project/content/approved/<filename>.xml
 git diff project/content/approved/<filename>.xml
 ```
+
+The export is the latest version of each question in the quiz, in slot order,
+in Moodle's own format (the `question-bank` skill, "What an export changes").
 
 Use this only to reconcile hand edits. Read the diff before accepting it.
 
@@ -233,7 +245,12 @@ tools/extract-question.py project/content/approved/<file>.xml "<question name>" 
 ```
 
 The question is copied unchanged from the master copy, so no Moodle access is
-needed. To export a question as it now stands in Moodle, sync first (above).
+needed. To export questions as they now stand in Moodle, one file each:
+
+```bash
+tools/export-questions.sh --quiz=<quizid> --split <dir>
+tools/export-questions.sh --ids=<questionid>,<questionid> --split <dir>
+```
 
 ## Questions with `[[todo]]` blocks
 
@@ -263,9 +280,8 @@ repo is stale and nobody has made an edit to report. If the user has run it,
 or might have, check before any push:
 
 ```bash
-docker cp tools/sync-from-moodle.php <container>:/tmp/sync.php
-docker exec <container> php /tmp/sync.php <quizid> /tmp/export.xml
-docker exec <container> grep -c 'todo tags="bulktest' /tmp/export.xml
+tools/export-questions.sh --quiz=<quizid> -o /tmp/export.xml
+grep -c 'todo tags="bulktest' /tmp/export.xml
 ```
 
 A count above 0 means: pull the quiz back ("Pulling hand edits back out of
