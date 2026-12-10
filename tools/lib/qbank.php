@@ -81,7 +81,12 @@ function kit_quiz_questions($quizid) {
 // writes out empty and the author left out compare equal.
 function kit_read_question_file($file) {
     $f = new qformat_xml();
+    // Only for comparison: the importer's own messages come when the file is
+    // actually imported, so do not print them here (STACK repeats its
+    // validation warnings for the version already in the bank).
+    ob_start();
     $qs = $f->readquestions(file($file));
+    ob_end_clean();
     $strip = function($v) use (&$strip) {
         if (!is_array($v)) return $v;
         $out = [];
