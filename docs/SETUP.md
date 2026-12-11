@@ -160,6 +160,12 @@ not ship. If you miss one, section 2's `install_database.php` fails with
 one section before the step that is actually wrong, and it exits 0 while doing
 so.
 
+Parsons (proof-ordering) questions load STACK's `prooflib.mac` from GitHub
+each time they are compiled, so the Moodle server needs outbound access to
+`raw.githubusercontent.com`; so does any live server you later move the
+questions to. The `stack-question-types` skill, Pattern 7, has the offline
+alternative.
+
 Then run the Moodle upgrade so it notices them:
 
 ```bash

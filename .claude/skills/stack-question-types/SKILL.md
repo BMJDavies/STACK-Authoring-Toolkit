@@ -161,8 +161,16 @@ proof_steps: [
 proof_steps: random_permutation(proof_steps);
 
 ta: proof("key1", "key2");
-ta1:[ta, proof_steps];
 ```
+
+`stack_include_contrib` downloads `prooflib.mac` from STACK's `master` branch
+on GitHub whenever the question is compiled, so the Moodle server (and the
+STACK API, when validating) needs outbound access to
+`raw.githubusercontent.com`; a transient network failure fails compilation on
+that seed. A server without that access can load the copy installed with its
+STACK instead, `stack_include("contribl://prooflib.mac")`, which STACK's docs
+advise against for live questions (`doc/en/Authoring/Inclusions.md`). Choose
+one per project and use it in every Parsons question.
 
 Question text:
 
@@ -175,8 +183,11 @@ Question text:
 [[input:ans1]] [[validation:ans1]]
 ```
 
-Input: type `parsons`, tans `ta1`, `mustverify` 0,
-`showvalidation` 0.
+Input: type `parsons`, tans `[ta, proof_steps]`, `mustverify` 0,
+`showvalidation` 0. Write the list out in `<tans>`: STACK builds the
+teacher's-answer test by splitting the unevaluated model answer at its commas,
+so a single variable holding the list (`ta1: [ta, proof_steps]`) does not work
+(STACK's `agents/stack_parsons.md`).
 
 PRT feedback variables:
 
@@ -189,8 +200,11 @@ PRT node: `AlgEquiv(pd, 0)`, true scores 1, false scores 0 with feedback
 `{@proof_assessment_display(saa, proof_steps)@}`.
 
 Test cases: correct is `apply(parsons_answer, [ta, proof_steps])` expecting 1,
-wrong is `apply(parsons_answer, [map(first, proof_steps), proof_steps])`
-expecting 0.
+wrong is a fixed wrong order of the keys,
+`apply(parsons_answer, [["key2", "key1"], proof_steps])`, expecting 0. Do not
+use `map(first, proof_steps)` (the shuffled order) as the wrong answer: on some
+seed `random_permutation` leaves the steps in a correct order, and the test
+fails.
 
 Proof tree constructors for steps that can swap order:
 
