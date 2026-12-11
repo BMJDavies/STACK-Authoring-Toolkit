@@ -4,13 +4,15 @@
 <!-- ============================================================
      PROTOTYPE: Parsons problem — "Show that" minimum value
      Written for the kit: complete the square on a randomised
-     quadratic to show its minimum value.
+     quadratic to show its minimum value. Zero-mark formative, no
+     distractors (style-guide.md, "Parsons problems"); the model
+     answer is written out in <tans> (STACK's agents/stack_parsons.md).
      ============================================================ -->
 <question type="stack">
   <name><text>PROTOTYPE: Parsons — show minimum value (completing the square)</text></name>
   <questiontext format="html">
     <text><![CDATA[
-<p>Show that the minimum value of \(x^2 + {@b@}x + {@c@}\) is \({@qval@}\), and state the value of \(x\) at which this minimum occurs.</p>
+<p>Show that the minimum value of \({@quad_expr@}\) is \({@qval@}\), and state the value of \(x\) at which this minimum occurs.</p>
 <p>Arrange the steps of the proof in the correct order.</p>
 [[parsons input="ans1"]]
 {"steps": {# parsons_encode(proof_steps) #},
@@ -28,10 +30,11 @@
 <p>Therefore \({@quad_expr@} = {@(x + half_b)^2 - bsq@} + {@c@} = {@csq_expr@}\).</p>
 <p>Since \({@csq_inner@} \geq 0\) for all \(x\), the minimum value of the expression is \({@qval@}\).</p>
 <p>This minimum occurs when \({@csq_inner@} = 0\), i.e. when \(x = {@-half_b@}\).</p>
+<p><em>Note: other orderings of these steps may also be valid.</em></p>
     ]]></text>
   </generalfeedback>
-  <defaultgrade>1</defaultgrade>
-  <penalty>0.1</penalty>
+  <defaultgrade>0</defaultgrade>
+  <penalty>0</penalty>
   <hidden>0</hidden>
   <idnumber></idnumber>
   <stackversion>
@@ -67,22 +70,19 @@ proof_steps: [
     ["bring_c",    sconcat("Therefore \\(", t_quad, " = ", t_step1, " + ", tex1(c), " = ", t_csq, "\\).")],
     ["sq_geq",     sconcat("Since \\(", t_csq_inner, " \\geq 0\\) for all \\(x\\), the expression is always at least \\(", tex1(qval), "\\).")],
     ["min_val",    sconcat("Hence the minimum value of \\(", t_quad, "\\) is \\(", tex1(qval), "\\).")],
-    ["min_at",     sconcat("This minimum occurs when \\(x = ", tex1(-half_b), "\\).")],
-    ["dist1",      sconcat("Half the coefficient of \\(x\\) is \\(", tex1(-half_b), "\\).")],
-    ["dist2",      sconcat("Since \\(", t_csq_inner, " > 0\\) for all \\(x\\), the expression is always greater than \\(", tex1(qval), "\\).")]
+    ["min_at",     sconcat("This minimum occurs when \\(x = ", tex1(-half_b), "\\).")]
 ];
 
 proof_steps: random_permutation(proof_steps);
 
 ta: proof("half", "ctsq", "bring_c", "sq_geq", "min_val", "min_at");
-ta1:[ta, proof_steps];
     ]]></text>
   </questionvariables>
   <specificfeedback format="html">
     <text>[[feedback:prt1]]</text>
   </specificfeedback>
   <questionnote format="html">
-    <text>\(x^2 + {@b@}x + {@c@}\), min = {@qval@} at \(x = {@-half_b@}\). Order: {@ map(first, proof_steps) @}</text>
+    <text>\({@quad_expr@}\), min = {@qval@} at \(x = {@-half_b@}\). Order: {@ map(first, proof_steps) @}</text>
   </questionnote>
   <questiondescription format="html"><text><![CDATA[This question is original to this kit and does not come from a source text. It is the reference example of a Parsons (proof-ordering) problem.]]></text></questiondescription>
   <questionsimplify>1</questionsimplify>
@@ -103,7 +103,7 @@ ta1:[ta, proof_steps];
   <input>
     <name>ans1</name>
     <type>parsons</type>
-    <tans>ta1</tans>
+    <tans>[ta, proof_steps]</tans>
     <boxsize>15</boxsize>
     <strictsyntax>1</strictsyntax>
     <insertstars>0</insertstars>
@@ -149,11 +149,16 @@ ta1:[ta, proof_steps];
       <falsenextnode>-1</falsenextnode>
       <falseanswernote>prt1-1-F</falseanswernote>
       <falsefeedback format="html">
-        <text><![CDATA[<p>Your proof is not quite right. Here is some feedback on the steps:</p>
+        <text><![CDATA[<p>That wasn't the order I was looking for, but other valid solutions may exist. Here is some feedback based on the solution I was expecting:</p>
 {@proof_assessment_display(saa, proof_steps)@}]]></text>
       </falsefeedback>
     </node>
   </prt>
+  <deployedseed>1</deployedseed>
+  <deployedseed>2</deployedseed>
+  <deployedseed>3</deployedseed>
+  <deployedseed>4</deployedseed>
+  <deployedseed>5</deployedseed>
   <qtest>
     <testcase>1</testcase>
     <description>Correct proof order gets full marks.</description>
@@ -170,10 +175,10 @@ ta1:[ta, proof_steps];
   </qtest>
   <qtest>
     <testcase>2</testcase>
-    <description>Random (scrambled) order should fail.</description>
+    <description>A fixed wrong order (conclusion first) should fail on every seed.</description>
     <testinput>
       <name>ans1</name>
-      <value>apply(parsons_answer, [map(first, proof_steps), proof_steps])</value>
+      <value>apply(parsons_answer, [["min_at", "half", "ctsq", "bring_c", "sq_geq", "min_val"], proof_steps])</value>
     </testinput>
     <expected>
       <name>prt1</name>

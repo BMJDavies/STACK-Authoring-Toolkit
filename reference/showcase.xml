@@ -1130,10 +1130,10 @@ ta: proof("identify", "disc", "ineq", "factor", "sign", "conclude");
   </qtest>
   <qtest>
     <testcase>2</testcase>
-    <description>Scrambled order should fail.</description>
+    <description>A fixed wrong order (conclusion first) should fail on every seed.</description>
     <testinput>
       <name>ans1</name>
-      <value>apply(parsons_answer, [map(first, proof_steps), proof_steps])</value>
+      <value>apply(parsons_answer, [["conclude", "identify", "disc", "ineq", "factor", "sign"], proof_steps])</value>
     </testinput>
     <expected>
       <name>prt1</name>
