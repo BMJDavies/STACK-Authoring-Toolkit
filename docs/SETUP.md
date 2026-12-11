@@ -112,7 +112,15 @@ bin/moodle-docker-compose up -d
 bin/moodle-docker-wait-for-db
 ```
 
-Then install the site:
+Then install the site. `moodle-docker-wait-for-db` can return before a fresh
+MariaDB has finished initialising its data files, and the install then fails
+with `dbconnectionfailed`. On a first start, wait until the database log says
+it is ready, then install (rerunning the install after a failure also works):
+
+```bash
+until bin/moodle-docker-compose logs db 2>&1 | grep -q "ready for connections.*port: 3306"; do sleep 2; done
+```
+
 
 ```bash
 bin/moodle-docker-compose exec webserver php admin/cli/install_database.php \
