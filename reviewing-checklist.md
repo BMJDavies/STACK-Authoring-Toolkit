@@ -106,7 +106,8 @@ You cannot test every combination. Test at least a couple of examples per path.
 - [ ] **BLOCKING.** `tools/render-sweep.sh <file>` reports no flags. It renders
       every deployed seed and catches `\\` before `{@...@}`, 0 or ±1
       coefficients before a symbol, a negative value after `+`, `-`, `\cdot`
-      or `\times`, and repeated question notes. Each `coeff-src` source warning
+      or `\times`, repeated question notes, and a bare `<` inside mathematics
+      (write `\lt`). Each `coeff-src` source warning
       has been looked at.
 
 ---

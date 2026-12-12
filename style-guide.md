@@ -261,6 +261,15 @@ escaping rules. This kit differs from STACK's minimal form as follows.
   them from the showcase and the rules in this file, not from STACK's defaults.
 - **No named HTML entities anywhere**, even inside CDATA, where STACK would
   allow them. Write `≥`, `≤`, `≠` directly, or a numeric entity (`&#8805;`).
+- **Write `\lt` and `\gt` inside mathematics, never a bare `<`.** In
+  `\(b_2<b_3\)` the browser reads `<b_3` as the start of an HTML tag and
+  swallows the text up to the next `>`, so the mathematics breaks while
+  validation still passes. A `<` followed by a space or a digit happens to
+  survive, but write `\lt` everywhere for one rule. This covers every CASText
+  field, PRT feedback and Parsons step strings included; a `<` inside
+  `{@...@}` or `{#...#}` is Maxima's and is fine. `tools/render-sweep.sh` flags
+  a bare `<` before a letter, `/`, `!` or `?` in the mathematics of every
+  CASText field, though not yet in step strings built in the question variables.
 
 ---
 
