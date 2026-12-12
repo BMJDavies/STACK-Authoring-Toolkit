@@ -35,9 +35,10 @@ roles are dispatched, and the model and effort level each role gets.
 
 - No `extensions/`: `cp -r templates/extensions extensions` (local, ignored,
   needs no permission).
-- No `project/AGENTS.md` or `project/course.md`, or either still says
-  "Template from the kit": do not author, validate or publish. Follow
-  `docs/ONBOARDING.md`.
+- No `project/AGENTS.md`, or it still says "Template from the kit": do not
+  author, validate or publish. Follow `docs/ONBOARDING.md`.
+- No `project/course.md`, or it still says "Template from the kit": carry on,
+  and offer to create it from `templates/project/course.md` with the user.
 - No `extensions/harness.md`, or it still says "Template from the kit": follow
   Stage 0 of `docs/ONBOARDING.md` before the first section.
 
