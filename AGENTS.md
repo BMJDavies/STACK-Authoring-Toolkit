@@ -108,6 +108,10 @@ not from memory and not from `master`, whose docs may describe features this
 project does not have. To try Maxima code with STACK loaded, use
 `tools/stack-maxima.sh`. Without these folders, the kit still works: say so
 when it matters, and offer to run `tools/update-stack-sources.sh`.
+For the kit's maintainer: both files came from STACK issue #1925 and have been
+on `master` as well as `dev` since December 2026, so `master` is normally the
+copy read; `dev` is the fallback if a file moves or is renamed there first.
+These are the only places the URLs appear.
 
 `style-guide.md`, then `project/style-guide.md` if it exists, are the single
 source of truth for content conventions. Read them before writing or reviewing
@@ -219,6 +223,20 @@ Runbook: `.claude/skills/moodle-operations/`.
   asked to approve publishing separately; then tell the reviewer to stop
   before publishing, and ask.
 
+## Contributing back
+
+A problem you meet is worth reporting once the user agrees. Say what it cost,
+and draft the issue or pull request for them. You never post, push or open
+anything yourself.
+
+- The kit itself (its instructions, tools, templates, reference questions):
+  `CONTRIBUTING.md` says how. Keep a proposed change generic and focused.
+- A problem in STACK itself (an answer test, input, API or documentation)
+  belongs to `github.com/maths/moodle-qtype_stack`, not here.
+- To tell which: if the question's behaviour is wrong, it is STACK's. If an
+  instruction or tool of the kit misled you, it is the kit's.
+- `docs/WORKFLOW.md` ("Frictions") says when to mention what came up.
+
 ## Where to read further
 
 | File | Read it when |
@@ -227,3 +245,4 @@ Runbook: `.claude/skills/moodle-operations/`.
 | `docs/LESSONS.md` | Once, early. It explains why the rules exist |
 | `docs/SETUP.md` | While installing, or when changing the Moodle setup |
 | `docs/MULTIPLE-PROJECTS.md` | When the user is working in a project folder other than `project/` |
+| `CONTRIBUTING.md` | When the user wants to report a problem or send a change |

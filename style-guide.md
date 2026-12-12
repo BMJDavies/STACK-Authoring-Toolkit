@@ -891,6 +891,23 @@ with an error and the PRT never ran.
 - **Prefer exact form over decimals.** Unless the question is explicitly about
   rounding or estimation, ask for exact answers (`sqrt(2)`, `3/4`, `pi/6`) and
   use `AlgEquiv`. Reserve numerical tolerance for genuinely numerical contexts.
+- **Grade exact answers exactly.** When an exact test fails on a correct answer,
+  never fall back to a numerical comparison, or replace an exact value by a
+  rational approximation, without asking the user first: the failure is a
+  defect to fix or record, not to paper over. A decimal shown to students is
+  fine when it is labelled as an approximation.
+- **When `AlgEquiv` cannot settle an answer form you expect, simplify the
+  student's answer first.** Do it in the feedback variables, then pass the
+  result to `AlgEquiv`. For example, `AlgEquiv` misses some radicals nested
+  three deep, which
+  `sa1: sqrtdenest(expand(radcan(sqrtdenest(ans1))));` reduces to their exact
+  value. `AlgEquiv` does not do this itself because `expand` can explode:
+  comparing \((x-3)^{5999}\) with \((x-3)^{6000}\) by expanding both breaks the
+  system. The teacher knows which answers to expect, but not what a student
+  will type: a number box still accepts `(sqrt(2)+1)^5000`, and expanding that
+  times the PRT out. So use `expand` only where the input limits what can
+  arrive, and otherwise the cheaper `sqrtdenest` alone. Record the extra step
+  as a decision in the plan, and add a test case that fails without it.
 - **Page grouping:** a question that refers to "the figure above" must be on the
   same quiz page as that figure.
 - **No lonely pages.** A single question stranded on its own page reads as an
