@@ -126,6 +126,24 @@ Moodle") is the user's side of this.
 - **Tags:** `tags="<raised-by>, <section-id>"`. The first tag is `kit-review`
   for the reviewer and `kit-enrich` for the enricher; the second is the section
   id, for example `Ch2B`.
+- **Visual checks get their own blocks.** Anything a human must look at in the
+  browser once the question is live (a figure, a wide grid or table, a long
+  radio, a drag area) goes in a block tagged `visual-check, <section-id>`, one
+  block per thing to look at, saying what to check:
+  `[[todo tags="visual-check, Ch2B"]][[escape]]Visual check: the 4x4 matrix grids display cleanly.[[/escape]][[/todo]]`.
+  The user finds them all together on the todo page, and the block is removed
+  when the user reports the check done.
+- **Layout:** one blank line before and after each block in the XML source,
+  so each block stands on its own lines and is easy to find:
+
+      <questiondescription format="html"><text><![CDATA[This question is … (Springer, 2024).
+
+      [[todo tags="kit-review, Ch2B"]][[escape]]…[[/escape]][[/todo]]
+
+      [[todo tags="visual-check, Ch2B"]][[escape]]Visual check: …[[/escape]][[/todo]]
+
+      ]]></text></questiondescription>
+
 - **One block per issue.** Each says where the issue is (question part, PRT
   node, test case, sentence of the worked solution), what is wrong or
   undecided, and the proposed action. Make it short enough to read in the edit
@@ -344,7 +362,11 @@ input notation opens with a short description explaining how to type it
   will pick it without engaging. When several inputs share one option list (for
   example, justification dropdowns for the steps of a proof), do not order the
   list by step: the positions of the correct options must not climb with the
-  steps, or the answers can be read off the pattern.
+  steps, or the answers can be read off the pattern. Across a quiz, vary the
+  position of the correct option; it must not sit in the same place in most
+  questions. Yes/No and True/False dropdowns are the exception: keep Yes
+  before No (True before False) on every row, even when the answer is Yes,
+  and vary which rows of a table are Yes instead.
 - **PRT `tans`:** use `first(mcq_correct(options))`, not `mcq_correct(options)`.
   The latter returns a single-element list, but the student's answer is a
   scalar, so `AlgEquiv(scalar, list)` fails with `ATAlgEquiv_SA_not_list`.

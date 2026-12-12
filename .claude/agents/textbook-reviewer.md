@@ -112,8 +112,9 @@ Example line: `[21:25:15] REVIEWER [Ch8C]: re-validation PASS`
    question as a `[[todo tags="kit-review, <section-id>"]]` block at the end of
    the question description, before publishing (style guide, "Notes for the
    human: `[[todo]]` blocks"). One block per issue; wrap quoted code in
-   `[[escape]]`. Re-validate after adding them. Revision requests for the
-   author are not todo blocks: they go in your report.
+   `[[escape]]`. Each visual check in your report also gets its own
+   `visual-check` block. Re-validate after adding them. Revision requests for
+   the author are not todo blocks: they go in your report.
 
 10. **On pass, publish.** This step is mandatory, not deferred:
 
