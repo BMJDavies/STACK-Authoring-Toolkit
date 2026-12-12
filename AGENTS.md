@@ -90,8 +90,9 @@ stopping (the reviewer with `reviewing-checklist.md` alone): STACK calls its
 checklist optional, and the kit's own rules stand on their own. Where STACK's checklist and the kit's style guide
 or checklist disagree, the kit's wins.
 
-For the kit's maintainer: both files are on `dev` from STACK issue #1925, so
-until the next STACK release `master` returns 404 and the `dev` copy is read.
+For the kit's maintainer: both files came from STACK issue #1925 and have been
+on `master` as well as `dev` since December 2026, so `master` is normally the
+copy read; `dev` is the fallback if a file moves or is renamed there first.
 These are the only places the URLs appear.
 
 `style-guide.md`, then `project/style-guide.md` if it exists, are the single
