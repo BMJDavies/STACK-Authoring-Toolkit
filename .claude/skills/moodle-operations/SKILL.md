@@ -320,6 +320,9 @@ Moodle only through the kit's tools.
 - **The table prefix** on a moodle-docker install is `m_`, not `mdl_`.
 - The webserver container has no SQL client, so run the query in the database
   container.
+- **A Moodle not built with moodle-docker** may differ in all of these: the
+  prefix (usually `mdl_`), the engine and the containers. Use the PHP fallback
+  below, which applies the prefix itself.
 
 ```bash
 source project/project.conf
