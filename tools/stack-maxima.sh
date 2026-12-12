@@ -52,8 +52,8 @@ for arg in "$@"; do
         -h|--help)  usage ;;
         -*)         echo "Unknown option: $arg" >&2; usage ;;
         *)
-            if [ ${#CODE[@]} -gt 0 ] && [ -z "${CODE[-1]}" ]; then
-                CODE[-1]="$arg"
+            if [ ${#CODE[@]} -gt 0 ] && [ -z "${CODE[${#CODE[@]}-1]}" ]; then
+                CODE[${#CODE[@]}-1]="$arg"
             elif [ -z "$FILE" ]; then
                 FILE="$arg"
             else
