@@ -306,16 +306,33 @@ docker exec <container> php /tmp/add-resource.php \
 (7) the file stays in project/content/approved/ as the source of truth
 ```
 
-## Looking up a quiz id
+## Querying the database (read-only)
+
+For lookups no tool covers (a quiz id, a question's deployed seeds, which
+version a slot uses), query the database directly. Never write to it: change
+Moodle only through the kit's tools.
+
+- **Credentials** are in `project/project.conf`: `DB_CONTAINER`, `DB_NAME`,
+  `DB_USER`, `DB_PASS`. Read them from there; do not guess a password.
+- **The engine** is MariaDB on the setup `docs/SETUP.md` describes
+  (`MOODLE_DOCKER_DB=mariadb`). Recent MariaDB images (11 and later) ship
+  only the `mariadb` client, not `mysql`; there is no `psql`.
+- **The table prefix** on a moodle-docker install is `m_`, not `mdl_`.
+- The webserver container has no SQL client, so run the query in the database
+  container.
+- **A Moodle not built with moodle-docker** may differ in all of these: the
+  prefix (usually `mdl_`), the engine and the containers. Use the PHP fallback
+  below, which applies the prefix itself.
 
 ```bash
-docker exec <db-container> mysql -u<user> -p<pass> <db> -e \
+source project/project.conf
+docker exec "$DB_CONTAINER" mariadb -u"$DB_USER" -p"$DB_PASS" "$DB_NAME" -e \
   "SELECT id, name FROM m_quiz WHERE course=<n> AND name LIKE '%10A%' ORDER BY id"
 ```
 
-Two gotchas: the table prefix on a moodle-docker install is `m_`, not `mdl_`;
-and the webserver container has no MySQL client, so run the query against the
-database container.
+The deployed seeds of a question (by question id) are in
+`m_qtype_stack_deployed_seeds`:
+`SELECT seed FROM m_qtype_stack_deployed_seeds WHERE questionid=<id> ORDER BY id`.
 
 A PHP fallback that works from the webserver container, useful if the database
 container is not responding:
