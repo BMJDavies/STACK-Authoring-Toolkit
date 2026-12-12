@@ -9,11 +9,12 @@
  *      students will see); a question with none gets the 5 default seeds
  *   4. Runs all embedded question tests against all seeds (PRT logic)
  *
- * Usage (from your Mac terminal):
- *   docker cp <xmlfile> moodle-docker-webserver-1:/tmp/validate.xml && \
- *   docker exec moodle-docker-webserver-1 php /opt/validate-questions.php /tmp/validate.xml
+ * Use the wrapper, which copies this script into the container with the shared
+ * library (tools/lib/qbank.php) beside it:
  *
- * Or use the wrapper: ./tools/test-question.sh path/to/questions.xml
+ *   tools/test-question.sh path/to/questions.xml
+ *
+ * Inside the container: php validate-questions.php <xml> --categoryid=<n> --contextid=<n>
  *
  * Exit code 0 = all checks passed, 1 = errors found.
  */
@@ -29,33 +30,44 @@ require_once($CFG->dirroot . '/question/type/stack/stack/options.class.php');
 require_once($CFG->dirroot . '/question/type/stack/stack/questiontest.php');
 require_once($CFG->dirroot . '/question/type/stack/stack/questiontestresult.php');
 require_once($CFG->dirroot . '/question/type/stack/questiontype.php');
+// tools/lib/qbank.php, copied beside this script by kit_php (tools/lib/project.sh).
+require(preg_replace('/\.php$/', '_lib.php', __FILE__));
 
 // --- Config ---
 // Import target: the sandbox question category and its context. Supplied by
-// tools/test-question.sh from DEV_CATEGORYID / DEV_CONTEXTID in project.conf.
-// Imports accumulate here, so point it at a throwaway course, never a live one.
+// tools/test-question.sh from DEV_CATEGORYID / DEV_CONTEXTID in project.conf,
+// as --categoryid and --contextid (or the environment variables
+// VALIDATE_CATEGORYID and VALIDATE_CONTEXTID). Imports accumulate here, so
+// point it at a throwaway course, never a live one.
 $categoryid = (int)getenv('VALIDATE_CATEGORYID');
 $contextid  = (int)getenv('VALIDATE_CONTEXTID');
+$positional = [];
+for ($i = 1; $i < $argc; $i++) {
+    if (preg_match('/^--categoryid=(\d+)$/', $argv[$i], $m)) $categoryid = (int)$m[1];
+    else if (preg_match('/^--contextid=(\d+)$/', $argv[$i], $m)) $contextid = (int)$m[1];
+    else $positional[] = $argv[$i];
+}
 // Used only for a question whose XML has no <deployedseed>. Otherwise the
 // question's own seeds are tested, since those are the variants that go live.
 $default_seeds = [1, 42, 137, 256, 999];
 
 if (!$categoryid || !$contextid) {
-    echo "VALIDATE_CATEGORYID and VALIDATE_CONTEXTID must be set.\n";
+    echo "No sandbox category: pass --categoryid and --contextid.\n";
     echo "Fill in DEV_CATEGORYID / DEV_CONTEXTID in project/project.conf and use tools/test-question.sh.\n";
     exit(1);
 }
 
 // --- Setup ---
-$xmlfile = $argv[1] ?? null;
+$xmlfile = $positional[0] ?? null;
 if (!$xmlfile || !file_exists($xmlfile)) {
-    echo "Usage: php validate-questions.php <path-to-xml-file>\n";
+    echo "Usage: php validate-questions.php <path-to-xml-file> --categoryid=<n> --contextid=<n>\n";
     exit(1);
 }
 
 $admin = get_admin();
 \core\session\manager::set_user($admin);
 global $DB;
+kit_check_category($categoryid, $contextid);
 
 $context = context::instance_by_id($contextid);
 $any_failure = false;

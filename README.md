@@ -123,7 +123,7 @@ docs/
   agents/                  textbook-{planner,author,reviewer,enricher}
   commands/                /start, /develop-section, /develop-chapter
   skills/                  question types, JSXGraph, Moodle operations,
-                           quiz settings, reading source material
+                           question banks, quiz settings, reading source material
 
 tools/
   setup-workspace.php      creates the sandbox and review courses
@@ -133,8 +133,11 @@ tools/
   audit-test-inputs.sh     catches the silent wrong-marking defect class
   push-review.sh           preview a draft as a student sees it
   push-live.sh             publish
+  import-questions.sh      import a file into a named question category
+  export-questions.sh      export a category, a quiz or chosen questions
   render-check.sh          confirms a question renders correctly on the page
   quiz-admin.php           create and configure quizzes
+  moodle-php.sh            run a kit PHP script in the Moodle container
   run-role.sh              runs a role as its own process, for assistants without subagents
   migrate-to-project-folder.sh  only for kits set up before October 2026
   ...and several smaller utilities

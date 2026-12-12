@@ -381,8 +381,7 @@ paste the ids into `project/project.conf`.
 Then a course to actually publish into:
 
 ```bash
-docker cp tools/create-live-course.php <webserver-container>:/tmp/clc.php
-docker exec <webserver-container> php /tmp/clc.php \
+tools/moodle-php.sh --container=<webserver-container> create-live-course.php \
     --key=alg --shortname="Algebra 1" --fullname="Algebra 1 (interactive)"
 ```
 

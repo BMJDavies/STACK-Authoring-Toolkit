@@ -26,16 +26,9 @@ if [ -z "$QUIZ" ]; then
     exit 1
 fi
 
-CPATH="$(docker exec "$LIVE_CONTAINER" mktemp /tmp/ptr_XXXXXX.xml)"
-PTR="/tmp/ptr_$$.php"
-LIB="/tmp/ptr_$$_lib.php"
+CPATH="$(kit_container_tmp "$LIVE_CONTAINER" .xml)"
+trap 'docker exec "$LIVE_CONTAINER" rm -f "$CPATH" >/dev/null 2>&1 || true' EXIT
+docker cp "$XML" "${LIVE_CONTAINER}:${CPATH}" >/dev/null
 
-cleanup() { docker exec "$LIVE_CONTAINER" rm -f "$CPATH" "$PTR" "$LIB" >/dev/null 2>&1 || true; }
-trap cleanup EXIT
-
-docker cp "$SCRIPT_DIR/push-to-review.php" "${LIVE_CONTAINER}:${PTR}"
-docker cp "$SCRIPT_DIR/lib/publish.php" "${LIVE_CONTAINER}:${LIB}"
-docker cp "$XML" "${LIVE_CONTAINER}:${CPATH}"
-
-docker exec "$LIVE_CONTAINER" php "$PTR" "$CPATH" "$QUIZ" \
+kit_php "$LIVE_CONTAINER" push-to-review.php "$CPATH" "$QUIZ" \
     "--categoryid=$REVIEW_CATEGORYID" "--contextid=$REVIEW_CONTEXTID" "--url=$MOODLE_URL"

@@ -4,6 +4,29 @@
 the kit.** Newest change first. If your kit predates several, do the oldest
 one first.
 
+## Export tool replaced (December 2026)
+
+`tools/sync-from-moodle.php` is gone. Pull a quiz back out of Moodle with
+
+    tools/export-questions.sh --quiz=<quizid> -o <file.xml>
+
+**Check files written by the old script.** It exported each STACK question
+without its question variables, inputs, PRTs and `<stackversion>`, keeping only
+its tests. A file it wrote over a master copy has lost those fields. This
+lists every damaged question, a STACK question with tests but no inputs or PRTs:
+
+    python3 -c 'import sys, xml.etree.ElementTree as ET
+    for f in sys.argv[1:]:
+        for q in ET.parse(f).getroot().iter("question"):
+            if q.get("type") == "stack" and q.find("qtest") is not None and q.find("input") is None and q.find("prt") is None:
+                print(f, q.findtext("name/text"))' project/content/*/*.xml
+
+Restore a damaged file from git (`git log -p` on the file shows when the export
+was written), or export the quiz again with the new tool.
+
+`create-live-course.php` now runs with `tools/moodle-php.sh` (`docs/SETUP.md`),
+which copies the shared library beside it. Nothing in Moodle changes.
+
 ## Guides moved into `docs/` (November 2026)
 
 `SETUP.md`, `WORKFLOW.md`, `LESSONS.md`, `ONBOARDING.md`,
