@@ -8,9 +8,10 @@
 # Where it reads from, first success wins:
 #   1. origin/master in the project's STACK clone, sources/moodle-qtype_stack
 #   2. origin/dev in the same clone
-#   3. GitHub, master then dev (curl), when there is no clone or neither
-#      branch has the file
-#   4. the clone's working tree, as a last resort, for a guide drafted there
+#   3. a copy saved by step 4 in sources/stack-agents
+#   4. GitHub, master then dev (curl), when there is no clone or neither
+#      branch has the file; saved for step 3, so it is downloaded once
+#   5. the clone's working tree, as a last resort, for a guide drafted there
 #      and not yet in STACK; it says so on stderr, and the caller tells the user
 # The clone is only read (git show, or reading the draft file), so its working
 # tree and checked-out branch are never changed: your own STACK branches and
@@ -40,6 +41,7 @@ esac
 
 URL_BASE=https://raw.githubusercontent.com/maths/moodle-qtype_stack
 CLONE="$PROJECT_DIR/sources/moodle-qtype_stack"
+SAVED="$PROJECT_DIR/sources/stack-agents"
 STALE_DAYS=30
 
 starts_right() { head -1 <<<"$1" | grep -q "^$HEAD"; }
@@ -74,10 +76,20 @@ if git -C "$CLONE" rev-parse --git-dir >/dev/null 2>&1; then
     done
 fi
 
+if [ -f "$SAVED/$FILE" ]; then
+    TEXT="$(cat "$SAVED/$FILE")"
+    if starts_right "$TEXT"; then
+        echo "Read $FILE from the copy saved from GitHub in $SAVED (delete it to download again; tools/update-stack-sources.sh makes a clone)." >&2
+        printf '%s\n' "$TEXT"
+        exit 0
+    fi
+fi
+
 for branch in master dev; do
     TEXT="$(curl -fsSL --max-time 30 "$URL_BASE/$branch/agents/$FILE" 2>/dev/null)" || continue
     starts_right "$TEXT" || continue
-    echo "Read $FILE from GitHub, $branch (no local clone has it; tools/update-stack-sources.sh makes one)." >&2
+    mkdir -p "$SAVED" && printf '%s\n' "$TEXT" > "$SAVED/$FILE"
+    echo "Read $FILE from GitHub, $branch, and saved it in $SAVED (no local clone has it; tools/update-stack-sources.sh makes one)." >&2
     printf '%s\n' "$TEXT"
     exit 0
 done
