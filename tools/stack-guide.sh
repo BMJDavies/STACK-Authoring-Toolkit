@@ -8,7 +8,7 @@
 # Where it reads from, first success wins:
 #   1. origin/master in the project's STACK clone, sources/moodle-qtype_stack
 #   2. origin/dev in the same clone
-#   3. a copy saved by step 4 in sources/stack-agents
+#   3. a copy saved by step 4 in the project's sources/stack-guidance
 #   4. GitHub, master then dev (curl), when there is no clone or neither
 #      branch has the file; saved for step 3, so it is downloaded once
 #   5. the clone's working tree, as a last resort, for a guide drafted there
@@ -41,7 +41,7 @@ esac
 
 URL_BASE=https://raw.githubusercontent.com/maths/moodle-qtype_stack
 CLONE="$PROJECT_DIR/sources/moodle-qtype_stack"
-SAVED="$PROJECT_DIR/sources/stack-agents"
+SAVED="$PROJECT_DIR/sources/stack-guidance"
 STALE_DAYS=30
 
 starts_right() { head -1 <<<"$1" | grep -q "^$HEAD"; }
