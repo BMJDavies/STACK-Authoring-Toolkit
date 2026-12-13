@@ -41,10 +41,10 @@ if [ "$USE_SANDBOX" = "1" ]; then
         exit 1
     fi
     CONTAINER="$SANDBOX_CONTAINER"
-    ENV_ARGS=(-e "VALIDATE_CATEGORYID=$SANDBOX_CATEGORYID" -e "VALIDATE_CONTEXTID=$SANDBOX_CONTEXTID")
+    CAT_ARGS=("--categoryid=$SANDBOX_CATEGORYID" "--contextid=$SANDBOX_CONTEXTID")
 else
     CONTAINER="$LIVE_CONTAINER"
-    ENV_ARGS=(-e "VALIDATE_CATEGORYID=$DEV_CATEGORYID" -e "VALIDATE_CONTEXTID=$DEV_CONTEXTID")
+    CAT_ARGS=("--categoryid=$DEV_CATEGORYID" "--contextid=$DEV_CONTEXTID")
 fi
 
 # Route-style tests need STACK 4.13.0 or later in this Moodle.
@@ -52,13 +52,10 @@ if ! "$SCRIPT_DIR/check-stack-version.sh" --moodle "$CONTAINER"; then
     exit 1
 fi
 
-# Make sure the container has the current validator.
-docker cp "$SCRIPT_DIR/validate-questions.php" "$CONTAINER:/opt/validate-questions.php" >/dev/null
-
 # Unique stage filename so two validations at once cannot clobber each other.
-STAGE="/tmp/validate-$$-$(date +%s).xml"
-docker cp "$XML_FILE" "$CONTAINER:$STAGE"
-docker exec "${ENV_ARGS[@]}" "$CONTAINER" php /opt/validate-questions.php "$STAGE"
-RC=$?
+STAGE="$(kit_container_tmp "$CONTAINER" .xml)"
+docker cp "$XML_FILE" "$CONTAINER:$STAGE" >/dev/null
+RC=0
+kit_php "$CONTAINER" validate-questions.php "$STAGE" "${CAT_ARGS[@]}" || RC=$?
 docker exec "$CONTAINER" rm -f "$STAGE"
 exit $RC

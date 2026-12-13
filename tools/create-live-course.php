@@ -6,8 +6,7 @@
  * Idempotent: reuses an existing course with the same shortname.
  *
  * Usage:
- *   docker cp tools/create-live-course.php <container>:/tmp/clc.php
- *   docker exec <container> php /tmp/clc.php \
+ *   tools/moodle-php.sh create-live-course.php \
  *       --key=alg --shortname="Algebra 1" --fullname="Algebra 1 (interactive)"
  *
  *   --key       short handle you will pass to push-live.sh as --course=<key>
@@ -20,6 +19,8 @@ define('CLI_SCRIPT', true);
 require('/var/www/html/config.php');
 require_once($CFG->dirroot . '/course/lib.php');
 require_once($CFG->dirroot . '/course/modlib.php');
+// tools/lib/qbank.php, copied beside this script by tools/moodle-php.sh.
+require(preg_replace('/\.php$/', '_lib.php', __FILE__));
 
 global $DB, $CFG;
 $admin = get_admin();
@@ -40,71 +41,18 @@ $shortname = $opts['shortname'];
 $fullname  = $opts['fullname'] ?? $shortname;
 $visible   = isset($opts['visible']) ? (int)$opts['visible'] : 0;
 
-$course = $DB->get_record('course', ['shortname' => $shortname]);
+// Course, question bank activity and a category inside it: tools/lib/qbank.php.
+$course = kit_ensure_course($shortname);
 if ($course) {
     echo "course EXISTS   id={$course->id}  {$shortname}\n";
 } else {
-    $course = create_course((object)[
-        'category'      => 1,
-        'shortname'     => $shortname,
-        'fullname'      => $fullname,
-        'summary'       => '',
-        'summaryformat' => FORMAT_HTML,
-        'format'        => 'topics',
-        'visible'       => $visible,
-        'startdate'     => time(),
-    ]);
-    echo "course CREATED  id={$course->id}  {$shortname}\n";
+    $course = kit_ensure_course($shortname, true, $fullname, $visible);
 }
-
-// Question bank activity + top-level category inside it.
-$qbankname = "{$shortname} question bank";
-$catname   = "{$shortname} questions";
-$module = $DB->get_record('modules', ['name' => 'qbank'], '*', MUST_EXIST);
-$existing = $DB->get_record_sql(
-    'SELECT cm.id AS cmid FROM {course_modules} cm
-       JOIN {qbank} q ON q.id = cm.instance
-      WHERE cm.course = :cid AND cm.module = :mid AND q.name = :name',
-    ['cid' => $course->id, 'mid' => $module->id, 'name' => $qbankname]
-);
-
-if ($existing) {
-    $cmid = $existing->cmid;
-    echo "qbank EXISTS    cmid={$cmid}\n";
-} else {
-    $created = create_module((object)[
-        'modulename'  => 'qbank',
-        'course'      => $course->id,
-        'section'     => 0,
-        'visible'     => 1,
-        'name'        => $qbankname,
-        'introeditor' => ['text' => '', 'format' => FORMAT_HTML, 'itemid' => 0],
-        'type'        => 'standard',
-    ]);
-    $cmid = $created->coursemodule;
-    echo "qbank CREATED   cmid={$cmid}\n";
-}
-
+[$cmid] = kit_ensure_qbank($course, "{$shortname} question bank", true);
 $contextid = context_module::instance($cmid)->id;
-
-$cat = $DB->get_record('question_categories', ['contextid' => $contextid, 'name' => $catname]);
-if ($cat) {
-    $categoryid = $cat->id;
-    echo "category EXISTS categoryid={$categoryid}\n";
-} else {
-    $parent = $DB->get_record('question_categories', ['contextid' => $contextid, 'parent' => 0]);
-    $categoryid = $DB->insert_record('question_categories', (object)[
-        'name'       => $catname,
-        'contextid'  => $contextid,
-        'info'       => '',
-        'infoformat' => FORMAT_HTML,
-        'parent'     => $parent ? $parent->id : 0,
-        'sortorder'  => 999,
-        'idnumber'   => null,
-        'stamp'      => make_unique_id_code(),
-    ]);
-    echo "category CREATED categoryid={$categoryid}\n";
-}
+$cat = kit_ensure_category($contextid, "{$shortname} questions", true);
+$categoryid = $cat->id;
+echo "qbank           cmid={$cmid}\ncategory        categoryid={$categoryid}\n";
 
 $label = str_replace(' ', '_', $shortname);
 
