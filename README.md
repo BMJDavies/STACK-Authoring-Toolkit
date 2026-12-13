@@ -136,6 +136,7 @@ tools/
   import-questions.sh      import a file into a named question category
   export-questions.sh      export a category, a quiz or chosen questions
   render-check.sh          confirms a question renders correctly on the page
+  show-ta.sh               prints a free-text question's model working on every seed
   quiz-admin.php           create and configure quizzes
   moodle-php.sh            run a kit PHP script in the Moodle container
   run-role.sh              runs a role as its own process, for assistants without subagents
@@ -143,7 +144,7 @@ tools/
   ...and several smaller utilities
 
 reference/
-  showcase.xml             twelve questions, one per pattern: the golden reference
+  showcase.xml             thirteen questions, one per pattern: the golden reference
   prototypes/              working templates for the harder patterns
 
 templates/project/         the skeleton onboarding copies to project/

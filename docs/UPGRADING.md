@@ -27,6 +27,21 @@ was written), or export the quiz again with the new tool.
 `create-live-course.php` now runs with `tools/moodle-php.sh` (`docs/SETUP.md`),
 which copies the shared library beside it. Nothing in Moodle changes.
 
+## A local copy of STACK's source (November 2026)
+
+Optional, and nothing breaks without it. The assistant now reads STACK's
+guidance for agents through `tools/stack-guide.sh`, which uses a STACK clone in
+`project/sources/moodle-qtype_stack` when there is one, and otherwise
+downloads it from GitHub once into `project/sources/stack-guidance`. To get the clone and a checkout of your STACK release, run
+`tools/update-stack-sources.sh` (`docs/SETUP.md`, section 3). If you already
+keep a STACK clone, move or symlink it to `project/sources/moodle-qtype_stack`
+first, and the script uses it. Add these lines to `project/.gitignore` if
+it does not already ignore all of `sources/`:
+
+    sources/moodle-qtype_stack/
+    sources/stack-target/
+    sources/stack-guidance/
+
 ## Guides moved into `docs/` (November 2026)
 
 `SETUP.md`, `WORKFLOW.md`, `LESSONS.md`, `ONBOARDING.md`,

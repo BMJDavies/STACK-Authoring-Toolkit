@@ -4,6 +4,8 @@
 # (style-guide.md, "Sign handling in displayed expressions"):
 #   - `\\` straight before `{@...@}` (CASText drops a backslash; a column vector
 #     shows as `{-5}\{3}`);
+#   - a bare `<` before a letter inside \(...\) or \[...\], which the browser
+#     reads as an HTML tag (write `\lt`);
 #   - 0, 1 or -1 printed as the coefficient of a symbol ("1 v_1", "(-1) e_2");
 #   - `+ -` in mathematics;
 #   - two seeds with the same question note (a repeated variant).

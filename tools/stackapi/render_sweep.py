@@ -8,6 +8,9 @@ Checks (style-guide.md, "Sign handling in displayed expressions"):
 
   Source, all CASText fields, including PRT feedback (which /render cannot show):
     FLAG  linebreak   `\\` immediately before `{@...@}`; CASText drops a backslash
+    FLAG  lt          a bare `<` before a letter, `/`, `!` or `?` inside \(...\) or
+                      \[...\]: the browser reads it as the start of an HTML tag and
+                      swallows the text up to the next `>` (write `\lt`)
     WARN  coeff-src   `{@var@}` written straight before a symbol, e.g. `{@k@}x`;
                       only a problem on seeds where var is 0 or +-1, which the
                       rendered check below decides for the question text and
@@ -41,6 +44,10 @@ SYMBOL = r"(?:[A-Za-z](?![A-Za-z])|\\(?:mathbf|mathcal|mathrm|varphi|phi|psi|alp
 GAP = r"(?:\s|\\[,;:! ]|\\cdot)*"
 
 SRC_LINEBREAK = re.compile(r"\\\\\{@")
+# Inside mathematics, "<" before a letter, "/", "!" or "?" starts an HTML tag.
+# CAS blocks ({@...@}, {#...#}) are removed first: a "<" there is Maxima's.
+SRC_LT = re.compile(r"<(?=[A-Za-z/!?])")
+CAS_BLOCK = re.compile(r"\{@.*?@\}|\{#.*?#\}", re.S)
 SRC_COEFF = re.compile(r"\{@\s*([A-Za-z_][A-Za-z0-9_]*)\s*@\}" + GAP + SYMBOL)
 
 # The defect leaves "\\{" + number + "}" ("{-4}\\{3}"); set notation "\\{0\\}" ends in "\\}".
@@ -112,6 +119,11 @@ for q in questions:
     for label, text in casText_fields(q):
         for m in SRC_LINEBREAK.finditer(text):
             flags.append(f"linebreak  {label}: ...{text[max(0, m.start()-25):m.end()+12]!r}")
+        for mm in MATH.finditer(text):
+            math = CAS_BLOCK.sub("", mm.group(0))
+            for m in SRC_LT.finditer(math):
+                flags.append(f"lt         {label}: bare '<' in maths, use \\lt: "
+                             f"...{math[max(0, m.start()-15):m.end()+12]!r}")
         for m in SRC_COEFF.finditer(text):
             warns.append(f"coeff-src  {label}: {{@{m.group(1)}@}} before a symbol: "
                          f"...{text[max(0, m.start()-10):m.end()+5]!r}")

@@ -77,8 +77,11 @@ Example line: `[21:25:15] REVIEWER [Ch8C]: re-validation PASS`
    the conventions. Check the author's reported deviations: are they justified?
 
 4. **Run the checklists.** Work through `reviewing-checklist.md`, then STACK's
-   question review checklist (`agents/stack_question_review.md`, fetched as
-   the kit's `AGENTS.md` says in "Content rules"). Do not skim either because
+   question review checklist (`agents/stack_question_review.md`, read as
+   the kit's `AGENTS.md` says in "Content rules"). For a question with a
+   `[[parsons]]` block or a `freetext` input, also the review checklist at
+   the end of `stack_parsons.md` or `stack_free_text.md`, and its preview
+   check. Do not skim any of them because
    the file "looks fine": that is exactly when things get through.
 
 5. **Check plan faithfulness.** Run `tools/audit-draft.py` on the draft
@@ -109,8 +112,9 @@ Example line: `[21:25:15] REVIEWER [Ch8C]: re-validation PASS`
    question as a `[[todo tags="kit-review, <section-id>"]]` block at the end of
    the question description, before publishing (style guide, "Notes for the
    human: `[[todo]]` blocks"). One block per issue; wrap quoted code in
-   `[[escape]]`. Re-validate after adding them. Revision requests for the
-   author are not todo blocks: they go in your report.
+   `[[escape]]`. Each visual check in your report also gets its own
+   `visual-check` block. Re-validate after adding them. Revision requests for
+   the author are not todo blocks: they go in your report.
 
 10. **On pass, publish.** This step is mandatory, not deferred:
 
