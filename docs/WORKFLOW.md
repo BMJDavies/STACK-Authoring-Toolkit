@@ -260,6 +260,7 @@ project/content/drafts/      the author writes here (naming is your project's
 project/content/approved/    the reviewer promotes here; the source of truth
 project/content/plans/       plan documents
 project/feedback/            one document per section, plus lessons-learned.md
+project/stack-upstream/      drafted suggestions for STACK, one file each
 project/sources/             your source material
 ```
 
@@ -302,6 +303,54 @@ That is a nudge: nothing is filed unless you ask, and the assistant drafts what
 you choose. STACK issues go to `github.com/maths/moodle-qtype_stack`. The
 author's and reviewer's frictions are also kept in each section's feedback
 document. The rules agents follow are in their own files in `.claude/agents/`.
+
+Changes STACK itself should make are handled separately, and agents do look
+for those: see the next section.
+
+---
+
+## Workarounds and suggestions for STACK
+
+Sometimes a question has to avoid a bug or a missing feature in STACK itself,
+for example a library function that mishandles sets. The assistant then uses a
+workaround, and marks it so that it can be taken out once STACK is fixed.
+
+- **STACK's change log** for agents, `agents/changelog.json` in STACK's own
+  repository, records each significant change in STACK and each known defect:
+  what it is, the workaround, the GitHub issue, and `version`, the first STACK
+  release with the change (`"master"` or `"dev"` while it is on that branch
+  but not yet released, empty while it is not fixed). It lives in STACK, not
+  the kit, so that anyone using STACK with an assistant can use it.
+- **In each question** that uses a workaround there is a todo block tagged
+  `stack-workaround` and the defect's tag (`iss1234` for issue 1234, or the
+  change-log id while there is no issue), and a `/* iss1234 */` comment at the
+  code. These blocks are not questions for you: they stay until STACK is
+  fixed, and STACK's todo page lists them under `stack-workaround`.
+- **Suggestions for STACK.** Every agent also looks for changes STACK itself
+  should make: a defect it worked around, code repeated between questions that
+  could be a library function, documentation that misled it. Each is drafted
+  in `project/stack-upstream/<id>.md`, ready to paste as a GitHub issue, with
+  a proposed test and a change-log entry. At the end of a run the assistant
+  lists them.
+
+**Your part.**
+
+1. **Raise the suggestions you choose.** For each draft, add its change-log
+   entry to `agents/changelog.json` in your STACK clone (on `dev`, or on
+   `master` for contributed Maxima code), and, if STACK does not already fix
+   it, raise the issue at <https://github.com/maths/moodle-qtype_stack/issues>
+   and put its number in the entry. The assistant never posts to GitHub. If
+   you ask, it prepares a branch in your clone with the fix, its tests and the
+   entry; you commit, push and open the pull request. To have the kit read
+   your clone's change log before you push it, set `STACK_CHANGELOG` in
+   `project/project.conf`.
+2. **After upgrading STACK,** update the version stamp in `project/AGENTS.md`
+   and ask the assistant to run `tools/check-workarounds.sh`. It reports, for
+   each workaround in use, whether the fix is released, on `master` or `dev`
+   only, or not made, which questions use it, and whether the installed STACK
+   is new enough. For one marked READY TO REMOVE, the assistant restores the
+   plain code in those questions, re-validates, and asks you before
+   re-publishing.
 
 ---
 
