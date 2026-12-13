@@ -9,6 +9,17 @@ Every operation runs inside the Moodle Docker container. Container names, ids
 and URLs all come from `project/project.conf`. The shell wrappers read that file
 for you: do not hardcode an id into a command.
 
+To import into, or export from, a question category by name, with no quiz
+(round trips through Moodle, files from outside the project), see the
+`question-bank` skill. Scripts with no wrapper of their own run with
+`tools/moodle-php.sh <script.php> [args]`, which puts the shared library
+`tools/lib/qbank.php` beside them.
+
+Every tool that imports checks first that its category exists and belongs to
+the context it is paired with, and stops otherwise. Ids are machine-local: a
+`project.conf` copied from another machine fails here rather than leaving
+questions in a category nobody can see.
+
 ## Fast check, during authoring
 
 ```bash
@@ -31,6 +42,29 @@ Both validators first run `tools/check-stack-version.sh` and stop if a STACK is
 older than `tools/stack-version` allows, or if the validation service is still
 running images older than its pin. The message gives the command to fix it; ask
 the user before recreating containers.
+
+## Trying Maxima code with STACK loaded
+
+```bash
+tools/stack-maxima.sh -e 'string(-1/2);'
+tools/stack-maxima.sh --moodle snippet.mac
+tools/stack-maxima.sh --stack=project/sources/moodle-qtype_stack snippet.mac
+```
+
+Runs desktop Maxima with STACK's Maxima libraries, from STACK's own
+`stack/maxima/sandbox.wxm` copied to a temporary folder. About five seconds, no
+question XML. Use it to try question-variable code, helpers and validators over
+many values, and to check how a STACK version behaves before writing a
+workaround or an issue. By default it uses `project/sources/stack-target`, the
+release the questions are written for (`tools/update-stack-sources.sh` makes
+it). `--moodle` copies the libraries out of the Moodle container: the exact
+STACK the questions run on, including any local patches. `--stack=DIR` tests
+another checkout, such as the clone's `master` or `dev`.
+
+It is not validation: it runs no CASText, inputs, PRTs or question tests, and
+no plots. It uses this machine's Maxima, which may differ from the CAS
+server's, so read the version line it prints first. Exit 1 means Maxima
+reported an error; exit 3 means Maxima is not installed here.
 
 ## Completeness audit, before hand-off
 
@@ -208,16 +242,28 @@ re-import before re-running it, or you are checking the old version.
 Browser spot-checks are still needed for what this cannot see: visual layout,
 whether a JSXGraph figure is mathematically right, dropdown usability.
 
+For a free-text question, also print the model working (the teacher's answer
+of its freetext input) on every seed, as the `[[ascii]]` block receives it:
+
+```bash
+tools/show-ta.sh path/to/file.xml ans1          # the file's deployed seeds
+tools/show-ta.sh path/to/file.xml ans1 1,42,137 # chosen seeds
+```
+
+It too reads the database, so import the file first (`tools/test-question.sh`).
+Read every line: a lone `-(2*x)`, a `+-`, a coefficient 1, reversed term order.
+
 ## Pulling hand edits back out of Moodle
 
 If someone edits a question in the Moodle UI, the repo is now stale:
 
 ```bash
-docker cp tools/sync-from-moodle.php <container>:/tmp/sync.php
-docker exec <container> php /tmp/sync.php <quizid> /tmp/export.xml
-docker cp <container>:/tmp/export.xml project/content/approved/<filename>.xml
+tools/export-questions.sh --quiz=<quizid> -o project/content/approved/<filename>.xml
 git diff project/content/approved/<filename>.xml
 ```
+
+The export is the latest version of each question in the quiz, in slot order,
+in Moodle's own format (the `question-bank` skill, "What an export changes").
 
 Use this only to reconcile hand edits. Read the diff before accepting it.
 
@@ -233,7 +279,12 @@ tools/extract-question.py project/content/approved/<file>.xml "<question name>" 
 ```
 
 The question is copied unchanged from the master copy, so no Moodle access is
-needed. To export a question as it now stands in Moodle, sync first (above).
+needed. To export questions as they now stand in Moodle, one file each:
+
+```bash
+tools/export-questions.sh --quiz=<quizid> --split <dir>
+tools/export-questions.sh --ids=<questionid>,<questionid> --split <dir>
+```
 
 ## Questions with `[[todo]]` blocks
 
@@ -263,9 +314,8 @@ repo is stale and nobody has made an edit to report. If the user has run it,
 or might have, check before any push:
 
 ```bash
-docker cp tools/sync-from-moodle.php <container>:/tmp/sync.php
-docker exec <container> php /tmp/sync.php <quizid> /tmp/export.xml
-docker exec <container> grep -c 'todo tags="bulktest' /tmp/export.xml
+tools/export-questions.sh --quiz=<quizid> -o /tmp/export.xml
+grep -c 'todo tags="bulktest' /tmp/export.xml
 ```
 
 A count above 0 means: pull the quiz back ("Pulling hand edits back out of
@@ -324,16 +374,33 @@ docker exec <container> php /tmp/add-resource.php \
 (7) the file stays in project/content/approved/ as the source of truth
 ```
 
-## Looking up a quiz id
+## Querying the database (read-only)
+
+For lookups no tool covers (a quiz id, a question's deployed seeds, which
+version a slot uses), query the database directly. Never write to it: change
+Moodle only through the kit's tools.
+
+- **Credentials** are in `project/project.conf`: `DB_CONTAINER`, `DB_NAME`,
+  `DB_USER`, `DB_PASS`. Read them from there; do not guess a password.
+- **The engine** is MariaDB on the setup `docs/SETUP.md` describes
+  (`MOODLE_DOCKER_DB=mariadb`). Recent MariaDB images (11 and later) ship
+  only the `mariadb` client, not `mysql`; there is no `psql`.
+- **The table prefix** on a moodle-docker install is `m_`, not `mdl_`.
+- The webserver container has no SQL client, so run the query in the database
+  container.
+- **A Moodle not built with moodle-docker** may differ in all of these: the
+  prefix (usually `mdl_`), the engine and the containers. Use the PHP fallback
+  below, which applies the prefix itself.
 
 ```bash
-docker exec <db-container> mysql -u<user> -p<pass> <db> -e \
+source project/project.conf
+docker exec "$DB_CONTAINER" mariadb -u"$DB_USER" -p"$DB_PASS" "$DB_NAME" -e \
   "SELECT id, name FROM m_quiz WHERE course=<n> AND name LIKE '%10A%' ORDER BY id"
 ```
 
-Two gotchas: the table prefix on a moodle-docker install is `m_`, not `mdl_`;
-and the webserver container has no MySQL client, so run the query against the
-database container.
+The deployed seeds of a question (by question id) are in
+`m_qtype_stack_deployed_seeds`:
+`SELECT seed FROM m_qtype_stack_deployed_seeds WHERE questionid=<id> ORDER BY id`.
 
 A PHP fallback that works from the webserver container, useful if the database
 container is not responding:

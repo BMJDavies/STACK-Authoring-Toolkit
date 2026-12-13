@@ -126,6 +126,24 @@ Moodle") is the user's side of this.
 - **Tags:** `tags="<raised-by>, <section-id>"`. The first tag is `kit-review`
   for the reviewer and `kit-enrich` for the enricher; the second is the section
   id, for example `Ch2B`.
+- **Visual checks get their own blocks.** Anything a human must look at in the
+  browser once the question is live (a figure, a wide grid or table, a long
+  radio, a drag area) goes in a block tagged `visual-check, <section-id>`, one
+  block per thing to look at, saying what to check:
+  `[[todo tags="visual-check, Ch2B"]][[escape]]Visual check: the 4x4 matrix grids display cleanly.[[/escape]][[/todo]]`.
+  The user finds them all together on the todo page, and the block is removed
+  when the user reports the check done.
+- **Layout:** one blank line before and after each block in the XML source,
+  so each block stands on its own lines and is easy to find:
+
+      <questiondescription format="html"><text><![CDATA[This question is … (Springer, 2024).
+
+      [[todo tags="kit-review, Ch2B"]][[escape]]…[[/escape]][[/todo]]
+
+      [[todo tags="visual-check, Ch2B"]][[escape]]Visual check: …[[/escape]][[/todo]]
+
+      ]]></text></questiondescription>
+
 - **One block per issue.** Each says where the issue is (question part, PRT
   node, test case, sentence of the worked solution), what is wrong or
   undecided, and the proposed action. Make it short enough to read in the edit
@@ -254,6 +272,15 @@ escaping rules. This kit differs from STACK's minimal form as follows.
   them from the showcase and the rules in this file, not from STACK's defaults.
 - **No named HTML entities anywhere**, even inside CDATA, where STACK would
   allow them. Write `≥`, `≤`, `≠` directly, or a numeric entity (`&#8805;`).
+- **Write `\lt` and `\gt` inside mathematics, never a bare `<`.** In
+  `\(b_2<b_3\)` the browser reads `<b_3` as the start of an HTML tag and
+  swallows the text up to the next `>`, so the mathematics breaks while
+  validation still passes. A `<` followed by a space or a digit happens to
+  survive, but write `\lt` everywhere for one rule. This covers every CASText
+  field, PRT feedback and Parsons step strings included; a `<` inside
+  `{@...@}` or `{#...#}` is Maxima's and is fine. `tools/render-sweep.sh` flags
+  a bare `<` before a letter, `/`, `!` or `?` in the mathematics of every
+  CASText field, though not yet in step strings built in the question variables.
 
 ---
 
@@ -355,7 +382,11 @@ input notation opens with a short description explaining how to type it
   will pick it without engaging. When several inputs share one option list (for
   example, justification dropdowns for the steps of a proof), do not order the
   list by step: the positions of the correct options must not climb with the
-  steps, or the answers can be read off the pattern.
+  steps, or the answers can be read off the pattern. Across a quiz, vary the
+  position of the correct option; it must not sit in the same place in most
+  questions. Yes/No and True/False dropdowns are the exception: keep Yes
+  before No (True before False) on every row, even when the answer is Yes,
+  and vary which rows of a table are Yes instead.
 - **PRT `tans`:** use `first(mcq_correct(options))`, not `mcq_correct(options)`.
   The latter returns a single-element list, but the student's answer is a
   scalar, so `AlgEquiv(scalar, list)` fails with `ATAlgEquiv_SA_not_list`.
@@ -710,8 +741,9 @@ Embedding syntax, board sizing and templates: `jsxgraph` skill.
 
 ## Proof and "show that" questions
 
-Three approaches, from Bickerton and Sangwin (2022). All three involve editorial
-judgement, so flag them for a human before implementing.
+Three approaches from Bickerton and Sangwin (2022), and free-text working or
+proof. All four involve editorial judgement, so flag them for a human before
+implementing.
 
 ### Faded worked examples
 
@@ -729,14 +761,22 @@ steps often admit several valid orderings, and grading one ordering penalises
 correct reasoning. Feedback shows one valid ordering with a note that others may
 also be valid.
 
-**No distractors.** Every step is used in the proof.
+**No distractors unless the plan asks for them.** By default every step is used
+in the proof. Where the plan names distractors (steps that belong in no correct
+proof), each one targets a misconception the plan names, and the plan says why
+it is there. `proof_assessment` reports a distractor in the student's proof as
+a step to delete, so the marking needs no change; the prototype shows two.
 
 Feedback tone: never "your proof is not quite right". Use "That was not the
 order I was looking for, but other valid solutions may exist. Here is some
 feedback based on the solution I was expecting:".
 
-Note that Parsons grades ORDERED proofs only. It cannot grade bucket
-classification, so use dropdowns for "sort these into categories" tasks.
+These rules are for the proof layout. The `[[parsons]]` block can also sort
+items into categories (the grouping layout, `columns="n"`) or place them in a
+grid; STACK's `agents/stack_parsons.md` gives the technical rules for all
+three. The kit's classification prototype uses one dropdown per object
+instead, which needs no drag and drop and gives feedback per object; either
+is acceptable, and the plan says which.
 
 ### Reading comprehension (proof analysis)
 
@@ -748,7 +788,28 @@ has exactly one correct reason. Move any other equality into the connecting
 prose between steps. A step that chains two equalities with different reasons
 marks a defensible answer wrong.
 
-Implementation for all three: patterns 6, 7 and 8 in the `stack-question-types`
+### Free-text working and proofs
+
+The student types working or a proof into a `freetext` input. STACK's
+`agents/stack_free_text.md` gives four patterns and their technical rules;
+these are the kit's choices among them.
+
+**Graded automatically by default.** Use pattern A (answers extracted from
+the working) or B (working beside ordinary answer inputs): the answers are
+graded, the working is not, and the question says so. Prefer a structured
+format (a faded example, a Parsons problem, separate inputs) where it tests
+the point better, and say in the plan why free text was chosen instead.
+
+**Pattern C (write, then compare) is a way to handle a proof exercise**,
+alongside a computational or scaffolded variant, a description and a flagged
+skip. It carries zero marks. Its self-check list names the misconceptions the
+plan found for this proof, so the plan names them.
+
+**Pattern D (manually graded) needs a marker.** Use it only where the
+project's `AGENTS.md` says that a person marks these questions, and the plan
+names each one. Otherwise choose A, B or C.
+
+Implementation for all four: patterns 6 to 9 in the `stack-question-types`
 skill, with prototypes in `reference/prototypes/`.
 
 ---

@@ -28,10 +28,13 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
+# "To be written" and "coming soon" are ordinary English ("a vector able to be written as a
+# linear combination"), so they count only as a bracketed note or as a whole paragraph.
 PLACEHOLDER = re.compile(
     r"\b(TODO|TBC|TBD|FIXME|XXX)\b|lorem ipsum|placeholder|\[insert|"
-    r"to be (written|added|completed)|coming soon",
-    re.IGNORECASE)
+    r"[\[(]\s*(to be (written|added|completed)|coming soon)\s*[\])]|"
+    r"(^|>)\s*(to be (written|added|completed)|coming soon)\W*($|<)",
+    re.IGNORECASE | re.MULTILINE)
 # Moodle XML tags whose text a student can see.
 VISIBLE = ("questiontext", "generalfeedback", "specificfeedback",
            "truefeedback", "falsefeedback", "prtcorrect",

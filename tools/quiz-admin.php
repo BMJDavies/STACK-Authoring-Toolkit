@@ -27,6 +27,7 @@ define('CLI_SCRIPT', true);
 require('/var/www/html/config.php');
 require_once($CFG->dirroot . '/mod/quiz/lib.php');
 require_once($CFG->dirroot . '/mod/quiz/locallib.php');
+require_once($CFG->dirroot . '/course/lib.php');
 require_once($CFG->dirroot . '/course/modlib.php');
 
 global $DB, $CFG;
@@ -100,6 +101,14 @@ function cmd_create(array $opts, array $defaults): void {
     global $DB;
     $courseid = (int)$opts['courseid'];
     $course = $DB->get_record('course', ['id' => $courseid], '*', MUST_EXIST);
+
+    // add_moduleinfo() creates only the section it is given, so on a new course
+    // --section=3 would leave sections 1 and 2 missing. Create every section up
+    // to N (existing ones are left alone).
+    $section = (int)($opts['section'] ?? 0);
+    if ($section > 0) {
+        course_create_sections_if_missing($course, range(0, $section));
+    }
 
     $data = (object)array_merge($defaults, [
         'course'         => $courseid,
