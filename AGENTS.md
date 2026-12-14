@@ -23,11 +23,11 @@ the project's override the extensions'. That holds however they reached you,
 including when all three appear in your context with no stated order.
 
 `project/course.md` holds the facts about the students and the material that
-every workflow shares: who the students are, the scope (the whole source, or
+every pipeline shares: who the students are, the scope (the whole source, or
 only what the course teaches), and what counts as standard background. Read it
 before planning, writing or reviewing anything, and pass its path to each role.
 
-Before dispatching a role or starting a section, also read
+Before dispatching a role or starting a unit, also read
 `extensions/harness.md`. It records, for the tool you are running in, how the
 roles are dispatched, and the model and effort level each role gets.
 
@@ -36,20 +36,24 @@ roles are dispatched, and the model and effort level each role gets.
 - No `extensions/`: `cp -r templates/extensions extensions` (local, ignored,
   needs no permission).
 - No `project/AGENTS.md`, or it still says "Template from the kit": do not
-  author, validate or publish. Follow `docs/ONBOARDING.md`.
+  author, validate or publish. Follow `docs/ONBOARDING.md`. A `project/`
+  holding only `sources/` (left by `tools/stack-guide.sh`) or `project.conf`
+  is not set up either: onboarding keeps what is there.
 - No `project/course.md`, or it still says "Template from the kit": carry on,
   and offer to create it from `templates/project/course.md` with the user.
 - No `extensions/harness.md`, or it still says "Template from the kit": follow
-  Stage 0 of `docs/ONBOARDING.md` before the first section.
+  `docs/ONBOARDING.md`, "The harness, once per machine" (in Stage 6), alone,
+  before the first unit of any pipeline.
 
 ## If you are not Claude Code
 
 This kit was written and tested with Claude Code, and its mechanisms checked
 against the documentation of GitHub Copilot CLI, Codex CLI and Gemini CLI.
 Three things differ between tools: whether roles can run as subagents, whether
-`/develop-section` exists as a command, and which models the tiers can bind
-to. Stage 0 of `docs/ONBOARDING.md` records each in `extensions/harness.md`.
-If that file records a failure, say so to the user before starting a section
+slash commands such as `/run` exist, and which models the tiers can bind
+to. `docs/ONBOARDING.md`, "The harness, once per machine", records each in
+`extensions/harness.md`.
+If that file records a failure, say so to the user before starting a unit
 rather than discovering it halfway through.
 
 ## How this folder is organised
@@ -61,7 +65,7 @@ files are in `templates/extensions/README.md`.
 
 Write each rule at the level it actually applies to: one course to
 `project/style-guide.md`, this user's habits to `extensions/`, anything true for
-any textbook and any user to the kit's `style-guide.md`. Never put project or
+any project and any user to the kit's `style-guide.md`. Never put project or
 personal content in a kit file. The layers keep to their own facts so that they
 rarely conflict; that matters more than the override rule above.
 
@@ -122,7 +126,8 @@ These are the only places the URLs appear.
 
 `style-guide.md`, then `project/style-guide.md` if it exists, are the single
 source of truth for content conventions. Read them before writing or reviewing
-anything, rather than relying on memory.
+anything, rather than relying on memory. A pipeline's `conventions.md`, if it
+has one, adds how it delivers questions; its role notes say when to read it.
 
 `reviewing-checklist.md` is the reviewer's checklist.
 
@@ -130,111 +135,100 @@ anything, rather than relying on memory.
 question pattern. Match its conventions. Never take conventions from a recently
 authored file, because recent files drift.
 
-## The pipeline
+## Roles
 
-    develop-section -> planner -> author -> validate -> reviewer -> approved -> live
+The roles are `planner`, `author`, `reviewer` and `enricher`: each a core,
+`.claude/agents/stack-<role>.md`, with notes from the pipeline that dispatches
+it, composed and dispatched as `pipelines/README.md`, "A role at dispatch",
+says. No role publishes: a pipeline step does. No role file names a model or
+an effort level: `extensions/harness.md` binds each role's tier, and you name
+them at each dispatch. Skills in `.claude/skills/*/SKILL.md` are plain
+reference documents: read one when its description fits the task.
 
-| Role | Definition | Reasoning tier | Produces |
-|---|---|---|---|
-| planner | `.claude/agents/textbook-planner.md` | `deepest` | a plan document, no code |
-| author | `.claude/agents/textbook-author.md` | `standard` | validated Moodle XML |
-| reviewer | `.claude/agents/textbook-reviewer.md` | `rigorous` | an approved file, published |
-| enricher | `.claude/agents/textbook-enricher.md` | `rigorous` | improved feedback on live content |
+## Procedures
 
-Each role file is a plain markdown prompt. Its YAML header holds only a name and
-a description, which Claude Code uses to register the role; the body is
-portable. No role file names a model or an effort level: those come from
-`extensions/harness.md` and are named at each dispatch.
-Skills in `.claude/skills/*/SKILL.md` are plain reference documents: read one
-when its description fits the task.
+A pipeline is a folder in `pipelines/` (or the project's or the user's own):
+its steps, the artefacts between them, its gates and where the user decides.
+`pipelines/README.md` gives the format and where pipelines are found.
+`project/AGENTS.md` names the pipelines the project uses; with none named, it
+is `textbook`.
 
-The value is in the separation, not the mechanism. The planner must name the
-misconception before any code exists. The author cannot hand off a file that
-fails validation. The reviewer re-runs validation instead of trusting the
-author, which is the single habit that catches the most defects.
+Procedures are the units of the project's pipeline. The user starts one by
+asking in words or, where the tool has it, by a slash command. Follow the
+named file. Where it says `$ARGUMENTS`, read the reference the user gave you.
 
-- Dispatch each role the way `extensions/harness.md` says. With no subagents,
-  run each role as its own process with `tools/run-role.sh <role> <input>`; such
-  a run is told not to publish, so publish yourself afterwards, asking first. Carry
-  only the artefacts between roles (the plan, the XML, the review notes), never
-  the reasoning: a reviewer that has just watched itself author the file is not
-  an independent reviewer.
-- If neither works, perform the roles yourself in this conversation, in
-  sequence, re-reading each role file as you start it. That loses some of the
-  independence, so keep the hand-offs as files and re-run validation as the
-  reviewer rather than trusting your own earlier result.
+| The user asks to | Follow |
+|---|---|
+| run a unit of the pipeline (`/run [pipeline] <unit> <arguments>`) | `.claude/commands/run.md` |
+| know where the work is (`/status`) | `.claude/commands/status.md` |
+| develop a section (`/develop-section`, an alias for `/run textbook section`) | `.claude/commands/develop-section.md` |
+| develop a chapter (`/develop-chapter`, an alias for `/run textbook chapter`) | `.claude/commands/develop-chapter.md` |
+| set up a project (`/start`) | `docs/ONBOARDING.md` |
+
+## Rules
+
+These bind every pipeline, the kit's or the user's: a pipeline decides the
+order of the work, never whether they apply.
+
+- Every question embeds at least two test cases, one correct and one wrong.
+  Without them the marking logic is untested, and a broken question is
+  indistinguishable from a working one. The one exception is a question with
+  no marking logic at all, such as a free-text proof the student compares with
+  a model (`stack_free_text.md`, pattern C): it has one test, entering the
+  model answer.
+- Validate with the pipeline's gate (`pipelines/README.md`, "The gate");
+  `tools/api-check.sh` is the fast inner loop. Every other tool, what it needs
+  and what it produces: `tools/CATALOGUE.md`.
+- Whoever produces a file validates it, and hands off only files that pass.
+- Never trust a previous step's claim that validation passed: whoever reviews
+  a file, and you between steps, re-run it.
+- Before improving a file you were handed, validate it; if it already fails,
+  report it rather than edit it.
+- Never run validation in the background and poll for it. It is slow, produces
+  no output while running, and blocking is correct.
+- Between roles, pass only the artefacts (the plan, the XML, the review
+  notes), never the reasoning: a reviewer that has just watched itself author
+  the file is not an independent reviewer.
 - One role at a time. Wait until a role has reported back before dispatching
   the next, whether your tool's dispatch call blocks or returns at once and
   notifies you later; do not poll it. Nothing else touches Moodle while a role
   is running: two at once collide.
-- The author validates its own work and hands off only files that pass.
-- The reviewer re-runs validation rather than trusting the author.
-- Each role reports the frictions it met with the kit or STACK, usually none.
-  At the end of the run, raise them with the user and offer to discuss them or
-  draft an issue or pull request (`docs/WORKFLOW.md`, "Frictions").
-
-## Procedures
-
-The user starts these by asking in words or, where the tool has it, by a slash
-command of the same name. Follow the named file. Where it says `$ARGUMENTS`,
-read the reference the user gave you.
-
-| The user asks to | Follow |
-|---|---|
-| develop a section ("develop Ch5 Section B", `/develop-section`) | `.claude/commands/develop-section.md` |
-| develop a chapter ("develop Ch4", `/develop-chapter`) | `.claude/commands/develop-chapter.md` |
-| set up a project (`/start`) | `docs/ONBOARDING.md` |
+- Ask before anything that writes to Moodle. A pipeline's step that writes
+  says what approved it: an earlier step where the user decided, or the
+  user's request for the unit.
+- The XML under `project/content/` is the master copy. Moodle is a rendering
+  target.
+- Never commit on the user's behalf, in either repository, unless they have
+  said to.
 
 ## Leaving decisions for the user
 
 The reviewer and the enricher put each item that needs the user's decision into
 the question itself, as well as into their report: a STACK
-`[[todo tags="kit-review, <section-id>"]]…[[/todo]]` block at the end of the
+`[[todo tags="kit-review, <unit-id>"]]…[[/todo]]` block at the end of the
 question description (`kit-enrich` for the enricher). The format rules are in
 `style-guide.md`, "Notes for the human: `[[todo]]` blocks"; the user's side is
 in `docs/WORKFLOW.md`, "Your to-do list in Moodle".
 
 When the user answers in the conversation, change the XML, delete the block,
-re-validate and re-publish. When the user has edited in Moodle, pull their edits
-back into the approved file before any re-publish, or they are overwritten.
-
-## Validation
-
-    tools/api-check.sh <file>       fast inner loop, seconds per question
-    tools/test-question.sh <file>   the real gate, before anything goes live
-
-Every question embeds at least two test cases, one correct and one wrong.
-Without them the marking logic is untested, and a broken question is
-indistinguishable from a working one. The one exception is a question with no
-marking logic at all, such as a free-text proof the student compares with a
-model (`stack_free_text.md`, pattern C): it has one test, entering the model
-answer.
+re-validate and re-publish as the pipeline's publish step does. When the user
+has edited in Moodle, pull their edits back into the approved file before any
+re-publish, or they are overwritten.
 
 ## Moodle
 
 All ids live in `project/project.conf`; never hardcode one.
-Publish with `tools/push-live.sh <xml> <quiz-id> --course=<key>`.
 Runbook: `.claude/skills/moodle-operations/`.
-
-## Standing rules
-
-- Never run validation in the background and poll for it. It is slow, produces
-  no output while running, and blocking is correct.
-- Never trust a previous step's claim that validation passed. Re-run it.
-- Never commit on the user's behalf, in either repository, unless they have said
-  to.
-- The XML under `project/content/` is the master copy. Moodle is a rendering
-  target.
-- Ask before doing anything that writes to Moodle. Approving a section or
-  chapter plan is approval to publish what it produces, unless the user has
-  asked to approve publishing separately; then tell the reviewer to stop
-  before publishing, and ask.
 
 ## Contributing back
 
-A problem you meet is worth reporting once the user agrees. Say what it cost,
-and draft the issue or pull request for them. You never post, push or open
-anything yourself.
+Each role reports the frictions it met with the kit or STACK, with what each
+cost; "none" is the usual answer. At the end of every run, once, after the
+report, raise them with the user, with anything the user made that served
+them well, such as a pipeline, role or tool in `project/` or `extensions/`
+that others could use. Say which look worth an issue or a small pull request,
+and draft the ones they choose. This is a nudge: do not pad the list, and
+never post, push or open anything yourself.
 
 - The kit itself (its instructions, tools, templates, reference questions):
   `CONTRIBUTING.md` says how. Keep a proposed change generic and focused.
@@ -242,13 +236,12 @@ anything yourself.
   belongs to `github.com/maths/moodle-qtype_stack`, not here.
 - To tell which: if the question's behaviour is wrong, it is STACK's. If an
   instruction or tool of the kit misled you, it is the kit's.
-- `docs/WORKFLOW.md` ("Frictions") says when to mention what came up.
 
 ## Where to read further
 
 | File | Read it when |
 |---|---|
-| `docs/WORKFLOW.md` | Before producing a section, and when something goes wrong |
+| `docs/WORKFLOW.md` | Before running a unit, and when something goes wrong |
 | `docs/LESSONS.md` | Once, early. It explains why the rules exist |
 | `docs/SETUP.md` | While installing, or when changing the Moodle setup |
 | `docs/MULTIPLE-PROJECTS.md` | When the user is working in a project folder other than `project/` |
