@@ -6,7 +6,7 @@
  * existing bank entry, through the qbank_importasversion plugin that STACK
  * requires. Its quiz slot, history and students' attempts are untouched: an
  * attempt in progress finishes on the version it started with. A question
- * whose content has not changed is left alone, so republishing a section only
+ * whose content has not changed is left alone, so republishing a file only
  * versions what was edited. A question new to the quiz is imported and added.
  *
  * Usage: php push-to-live.php <xml-path> <quiz-id> \
@@ -81,9 +81,9 @@ $existing = kit_quiz_questions($quizid);
 
 // Refuse, before changing anything, if the quiz holds questions this file does
 // not. The file sets the slot order, so they would be moved to the end: pushing
-// Section B alone into a quiz that also holds Section A would put B first. A
-// quiz is one section (style-guide.md), and a renamed question leaves its old
-// name behind, so either way the fix is the user's, not this script's.
+// file B alone into a quiz that also holds file A would put B first. A quiz is
+// one file, and a renamed question leaves its old name behind, so either way
+// the fix is the user's, not this script's.
 $others = array_diff(array_keys($existing), array_column($incoming, 'name'));
 if ($others) {
     echo "=== REFUSED: quiz $quizid holds " . count($others) . " question(s) that are not in $xmlpath ===\n";
@@ -91,10 +91,10 @@ if ($others) {
         echo "  $name\n";
     }
     echo "Nothing was changed. Publishing would move them to the end of the quiz.\n";
-    echo "- Another section's questions: publish each section into its own quiz.\n";
+    echo "- Another file's questions: publish each file into its own quiz.\n";
     echo "- A question renamed in the file: remove the old name from the quiz first\n";
     echo "  (tools/remove-from-quiz.php), then publish again.\n";
-    echo "- A one-question file: publish the whole section file instead. Unchanged\n";
+    echo "- A one-question file: publish the whole file instead. Unchanged\n";
     echo "  questions are left alone.\n";
     exit(1);
 }

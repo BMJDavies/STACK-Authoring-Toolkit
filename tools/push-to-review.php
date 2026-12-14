@@ -85,9 +85,8 @@ $next_page = $max_slot + 1;
 
 $quiz = $DB->get_record('quiz', ['id' => $quizid], '*', MUST_EXIST);
 
-// New questions whose names carry the same page code (_P04_, see the style
-// guide) share a page, as push-live.sh will place them; everything else gets a
-// page of its own. Questions already in the quiz keep their page.
+// New questions whose names carry the same page code (_P04_) share a page, as
+// push-live.sh will place them; everything else gets a page of its own. Questions already in the quiz keep their page.
 $prev_code = null;
 
 $added = 0;

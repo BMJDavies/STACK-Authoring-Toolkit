@@ -26,3 +26,6 @@ tools/stackapi/.env
 
 # R session history
 .Rhistory
+
+# Python
+__pycache__/

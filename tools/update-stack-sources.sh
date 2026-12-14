@@ -47,7 +47,25 @@ for arg in "$@"; do
     esac
 done
 
-# 1. The clone.
+# 1. The target version, before anything is cloned.
+if [ -z "$REF" ] && [ -z "$VERSION" ]; then
+    [ -f "$PROJECT_DIR/project.conf" ] && load_project_conf
+    if [ -z "${LIVE_CONTAINER:-}" ]; then
+        echo "No Moodle to read STACK's version from (LIVE_CONTAINER is not set in $PROJECT_DIR/project.conf)." >&2
+        echo "Give --version=<STACK version> or --ref=<tag|commit>." >&2
+        exit 2
+    fi
+    VERSION="$(docker exec "$LIVE_CONTAINER" cat /var/www/html/question/type/stack/version.php 2>/dev/null \
+        | sed -n 's/.*plugin->version *= *\([0-9]*\).*/\1/p')"
+    if [ -z "$VERSION" ]; then
+        echo "Could not read STACK's version from container $LIVE_CONTAINER (is it running?)." >&2
+        echo "Give --version=<STACK version> instead." >&2
+        exit 1
+    fi
+    echo "Moodle ($LIVE_CONTAINER) runs STACK $VERSION."
+fi
+
+# 2. The clone.
 if [ ! -e "$CLONE" ]; then
     if [ "$FETCH" -eq 0 ]; then echo "No clone at $CLONE, and --no-fetch given." >&2; exit 1; fi
     echo "Cloning STACK into $CLONE (about 0.5 GB)..."
@@ -75,23 +93,8 @@ elif [ "$FETCH" -eq 1 ]; then
     fi
 fi
 
-# 2. The target version.
+# 3. The target release.
 if [ -z "$REF" ]; then
-    if [ -z "$VERSION" ]; then
-        load_project_conf
-        if [ -z "${LIVE_CONTAINER:-}" ]; then
-            echo "LIVE_CONTAINER is not set in project.conf: give --version=<STACK version>." >&2
-            exit 2
-        fi
-        VERSION="$(docker exec "$LIVE_CONTAINER" cat /var/www/html/question/type/stack/version.php 2>/dev/null \
-            | sed -n 's/.*plugin->version *= *\([0-9]*\).*/\1/p')"
-        if [ -z "$VERSION" ]; then
-            echo "Could not read STACK's version from container $LIVE_CONTAINER (is it running?)." >&2
-            echo "Give --version=<STACK version> instead." >&2
-            exit 1
-        fi
-        echo "Moodle ($LIVE_CONTAINER) runs STACK $VERSION."
-    fi
     for tag in $(git -C "$CLONE" tag -l 'v[0-9]*' --sort=-v:refname); do
         if git -C "$CLONE" show "$tag:version.php" 2>/dev/null \
                 | grep -q "plugin->version *= *$VERSION;"; then
@@ -107,7 +110,7 @@ fi
 git -C "$CLONE" rev-parse --verify --quiet "$REF^{commit}" >/dev/null \
     || { echo "Not a commit in the clone: $REF" >&2; exit 1; }
 
-# 3. The target worktree.
+# 4. The target worktree.
 if [ ! -e "$TARGET" ]; then
     git -C "$CLONE" worktree add --quiet --detach "$TARGET" "$REF" \
         || { echo "Could not create the worktree $TARGET." >&2; exit 1; }
@@ -126,7 +129,7 @@ else
         || { echo "Could not move $TARGET to $REF." >&2; exit 1; }
 fi
 
-# 4. Report.
+# 5. Report.
 describe() { git -C "$CLONE" log -1 --format='%h, %cs' "$1" 2>/dev/null || echo "missing"; }
 TV="$(sed -n 's/.*plugin->version *= *\([0-9]*\).*/\1/p' "$TARGET/version.php")"
 TR="$(sed -n "s/.*plugin->release *= *'\([^']*\)'.*/\1/p" "$TARGET/version.php")"
