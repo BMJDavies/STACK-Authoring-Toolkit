@@ -199,11 +199,11 @@ without anyone editing them ("Questions with `[[todo]]` blocks", below).
 Two things to know:
 
 - **Matching is by question name, and the file must hold the whole quiz.** If
-  the quiz has a question the file does not (another section's, or the old name
+  the quiz has a question the file does not (another file's, or the old name
   of a renamed one), the push refuses and changes nothing, because it would
   move that question to the end. Treat `<name>` as immutable, publish each
-  section into its own quiz, and push the whole section file rather than one
-  extracted question.
+  file into its own quiz, and push the whole file rather than one extracted
+  question.
 - **After every push, verify the imported question NAMES**, not just the slot
   count. A wrong-content import keeps the same count, which is exactly why it is
   easy to miss.
@@ -216,8 +216,7 @@ the ids again after the push, not before.
 
 ```bash
 tools/render-check.sh path/to/file.xml
-tools/render-check.sh --match Ch6
-tools/render-check.sh --all
+tools/render-check.sh path/to/folder        # every *.xml in it
 ```
 
 Loads each question through Moodle's renderer and greps the resulting HTML for
@@ -257,7 +256,7 @@ Use this only to reconcile hand edits. Read the diff before accepting it.
 
 ## Exporting one question
 
-Section files hold every question in the section. To get one question as a
+A file holds every question of its unit. To get one question as a
 Moodle XML file of its own (to share it, import it by hand, or use Moodle's
 "Import as new version", which takes one question per file):
 
@@ -327,7 +326,7 @@ docker exec <container> php /tmp/add-resource.php \
     --courseid=<n> --section=<N> --name="Source: Chapter 2" --file=/tmp/upload.pdf
 ```
 
-## The whole pipeline
+## From draft to live, tool by tool
 
 ```
 (1) write XML into project/content/drafts/<file>.xml

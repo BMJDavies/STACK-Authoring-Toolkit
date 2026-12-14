@@ -35,7 +35,7 @@ When in doubt, copy a question of the same shape out of `reference/showcase.xml`
 or 2 (recall, routine calculation), which is fine. But every self-check quiz
 should include at least one type 3 (classify), 7 (construct an example) or 8
 (criticise a fallacy). Prototypes exist for 3 and 7. Type 8 has no prototype
-yet, so flag it if a section wants one.
+yet, so flag it if a unit wants one.
 
 ## Minimum skeleton: description
 

@@ -21,24 +21,8 @@ understand why, you will spot the next variant of the same problem.
 
 > **Freeze this file while a book or module is in production.** Changing
 > conventions mid-run makes author and reviewer behaviour drift between
-> sections. Put new rules discovered during a run into `project/feedback/lessons-learned.md`
+> units. Put new rules discovered during a run into `project/feedback/lessons-learned.md`
 > and migrate them in at the next natural boundary.
-
----
-
-## Quiz settings
-
-- Question behaviour: `immediatefeedback`.
-- Attempts allowed: unlimited (this is formative material).
-- Correct answer display: hidden (`reviewrightanswer=0`).
-- One quiz per section. Split later if a quiz gets very long. `push-live.sh`
-  refuses to publish into a quiz that holds questions the file does not, so
-  two sections cannot share a quiz.
-- Group related descriptions and questions on the same page. Be mindful of
-  mobile: do not make pages enormous. Never put a single item alone on a page.
-  Merge consecutive descriptions, and attach a trailing summary to the previous
-  page.
-- Full defaults and `quiz-admin.php` usage: `quiz-settings` skill.
 
 ---
 
@@ -123,12 +107,12 @@ Moodle") is the user's side of this.
 - **Where:** at the end of `<questiondescription>`, after the provenance
   sentence, never in the question text, the feedback or a PRT. Students never
   see the question description.
-- **Tags:** `tags="<raised-by>, <section-id>"`. The first tag is `kit-review`
-  for the reviewer and `kit-enrich` for the enricher; the second is the section
+- **Tags:** `tags="<raised-by>, <unit-id>"`. The first tag is `kit-review`
+  for the reviewer and `kit-enrich` for the enricher; the second is the unit
   id, for example `Ch2B`.
 - **Visual checks get their own blocks.** Anything a human must look at in the
   browser once the question is live (a figure, a wide grid or table, a long
-  radio, a drag area) goes in a block tagged `visual-check, <section-id>`, one
+  radio, a drag area) goes in a block tagged `visual-check, <unit-id>`, one
   block per thing to look at, saying what to check:
   `[[todo tags="visual-check, Ch2B"]][[escape]]Visual check: the 4x4 matrix grids display cleanly.[[/escape]][[/todo]]`.
   The user finds them all together on the todo page, and the block is removed
@@ -157,7 +141,7 @@ Moodle") is the user's side of this.
   fix itself is fixed, not noted.
 - **Keep the list in step with the report.** Every "for your review" item that
   belongs to a question has a block, and every block appears in the report.
-  Items about a whole quiz or section, with no single question, stay in the
+  Items about a whole quiz or unit, with no single question, stay in the
   report only.
 - **Removing.** A block is deleted when it is resolved: by the user in Moodle
   (then the edits are pulled back into `project/content/approved/`), or by the
@@ -330,7 +314,7 @@ The rule is in STACK's essentials file. The usual list:
 
 The rule is in STACK's essentials file. In this kit, any input expecting `sqrt`,
 `pi`, `inf` or other non-obvious notation has a generic hint (`a+sqrt(b)`, never
-`-2+sqrt(5)`) with `syntaxattribute` 1, and any section that introduces new
+`-2+sqrt(5)`) with `syntaxattribute` 1, and any unit that introduces new
 input notation opens with a short description explaining how to type it
 ("Type `sqrt(5)` for √5").
 
@@ -390,7 +374,7 @@ input notation opens with a short description explaining how to type it
   question fails on most seeds. Keep the underlying value a plain literal token
   (`ruleA`, `manyone`). If you need parametric text, put it in the LaTeX display
   string shown over that literal value, never in the value itself. This surfaced in
-  three independent sections in a single session before it was understood.
+  three independent units in a single session before it was understood.
 
 ---
 
@@ -669,25 +653,6 @@ genuinely must change, remove the old one from the quiz with
 `remove-from-quiz.php` first. That deletes its slot, so do it before students
 have attempts on it.
 
-### Page codes in question names
-
-A quiz's page breaks live in Moodle, not in the XML, so the XML carries them in
-the question names. Put `_P<NN>_` in every name, where `<NN>` is the plan's page
-number (`E1_Ch1_A_P03_Exercise_A_Q2`). A letter may follow the digits
-(`_P04b_`); it does not change the page.
-
-- Every question in the file gets a code, descriptions included, or none does.
-  `push-live.sh` uses the codes only when every slot in the live quiz has one,
-  and otherwise falls back to grouping by count.
-- A page's questions are consecutive in the file. Moodle adds slots in file
-  order, so a `_P01_` after a `_P02_` starts a new page.
-- `push-review.sh` follows the codes too, so the reviewer sees the planned
-  pages.
-- Choose the codes before the first publish: they are part of the name, and
-  names are immutable.
-
-`tools/audit-draft.py` checks both rules.
-
 ### Telling real failures from infrastructure flakes
 
 Not every red result is a bug in your question. Two false-failure patterns are
@@ -817,24 +782,6 @@ memorised a procedure. Prototypes exist for types 3 and 7.
 
 ---
 
-## End-of-topic review quizzes
-
-If your material has end-of-chapter review, split it into two quizzes with
-different jobs, in this order on the course page: section quizzes, then Mixed,
-then Test Yourself, then the source document.
-
-- **Mixed**: optional extra practice combining all the chapter's methods. The
-  fuller set. Past-paper questions can stay deterministic here; that is the
-  recognised exception to the randomisation floor.
-- **Test Yourself**: a short self-assessment before moving on. Every wrong-answer
-  feedback must name the section to revisit, alongside the usual method hint
-  ("Revisit Section B: integrating rational powers"). A failed self-check should
-  route the student back to the right place, not just restate the method.
-
-Give both a course-page description so students can tell them apart.
-
----
-
 ## Randomisation
 
 - **Every quiz needs at least a third of its items randomised.** Built in from
@@ -939,10 +886,6 @@ with an error and the PRT never ran.
   times the PRT out. So use `expand` only where the input limits what can
   arrive, and otherwise the cheaper `sqrtdenest` alone. Record the extra step
   as a decision in the plan, and add a test case that fails without it.
-- **Page grouping:** a question that refers to "the figure above" must be on the
-  same quiz page as that figure.
-- **No lonely pages.** A single question stranded on its own page reads as an
-  afterthought.
 
 ---
 

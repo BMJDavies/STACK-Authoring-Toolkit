@@ -2,8 +2,8 @@
 
 **Audience: the assistant, when reviewing.**
 
-The `textbook-reviewer` agent works through this. It is deliberately a checklist rather
-than prose: the point is that nothing gets skipped because it felt fine.
+The `stack-reviewer` agent works through this. It is deliberately a checklist
+rather than prose: the point is that nothing gets skipped because it felt fine.
 
 Blocking items are marked. Everything else is a judgement call the reviewer
 records in the feedback document.
@@ -167,8 +167,6 @@ You cannot test every combination. Test at least a couple of examples per path.
 - [ ] **`tools/audit-draft.py` reports no FAIL**, re-run by you
 - [ ] Every planned item is present
 - [ ] Question types match the plan
-- [ ] Page grouping is as specified: every name carries the plan's page code,
-      and each page's questions are consecutive
 - [ ] **Every value a student needs is on screen**, and the source data in the
       plan matches the source. Any "Plan corrections" the author recorded are
       checked against the source
@@ -187,17 +185,19 @@ This is a core duty, not an afterthought.
 
 ---
 
-## Rendered output, after publishing
+## Rendered output, in the preview quiz
+
+With a preview quiz only; otherwise the pipeline's publish step runs the
+render check.
 
 - [ ] Run `tools/render-check.sh <file>` and clear every flag
-- [ ] Load every quiz page in a browser
+- [ ] Load every preview quiz page in a browser
 - [ ] LaTeX: no raw `\(...\)`, no broken MathJax
 - [ ] Inputs: every box appears, correct size, in the right position
 - [ ] CSS: no unstyled boxes, missing backgrounds or broken layout
 - [ ] JSXGraph: figures load, axes and labels correct, interactive elements
       respond
 - [ ] Dropdowns: sensible default, all options present, correct option accepted
-- [ ] Page grouping: descriptions sit with their questions, no lonely items
 
 ---
 
