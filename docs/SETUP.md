@@ -65,7 +65,7 @@ apart:
 | Moodle | `localhost:8000` (from `project.conf`) | The site students use. Also runs the final test of each file (`test-question.sh`) |
 | Validation service | `localhost:3080` | A standalone STACK API with its own Maxima. Checks XML in seconds while authoring (`api-check.sh`). Students never see it, and it has no database |
 | Sandbox question bank | inside Moodle, the "dev" course | Where `test-question.sh` imports files to test them |
-| Review quiz | inside Moodle, hidden from students | Where the reviewer previews a section before it goes live |
+| Review quiz | inside Moodle, hidden from students | Where the reviewer previews a draft before it goes live |
 | Live course | inside Moodle | What students see |
 
 The XML files in `project/content/` are the master copy. Moodle is a rendering
@@ -503,6 +503,22 @@ ships empty PHP files. To pin an exact build, set `GOEMAXIMA_BUILD` and
 version (for 2026062900, `1.2.0` and `1`), then recreate the containers with
 `--force-recreate`. Like the version, the pin is per machine.
 
+### Without a Moodle
+
+With no Moodle to match, use the newest STACK for which both images are
+published:
+
+```bash
+curl -s 'https://hub.docker.com/v2/repositories/stackmaths/stackapi/tags?page_size=10&ordering=last_updated' | grep -o '"name":"[0-9-]*"'
+```
+
+Take the newest `<version>-<n>` tag, check that
+`mathinstitut/goemaxima:<version>-<build>` exists too, and set
+`STACK_VERSION=<version>`, `STACKAPI_BUILD=<n>` and `GOEMAXIMA_BUILD=<build>`
+in `tools/stackapi/.env`. It must not be below `MIN_STACK_VERSION` in
+`tools/stack-version`. Questions written against it may give different
+variants on a site running another STACK version.
+
 ### Build the API image
 
 `mathinstitut/goemaxima` is published for every STACK release, but
@@ -589,7 +605,7 @@ Do not write it by hand. Ask your assistant to follow `docs/ONBOARDING.md`, or t
 `/start`. It will ask what it needs and write the file for you, creating
 `project/` first if you have not already done so in section 6.
 
-Then read `docs/WORKFLOW.md`, which covers using the pipeline day to day.
+Then read `docs/WORKFLOW.md`, which covers using the kit day to day.
 
 ---
 

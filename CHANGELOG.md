@@ -6,6 +6,34 @@ When a release needs you to change an existing project, `docs/UPGRADING.md` says
 
 ## Unreleased
 
+- The kit is now tools, roles and pipelines. A pipeline is a folder
+  (`pipelines/README.md`) that combines roles and tools into a tested
+  process; each role is a core that holds in every pipeline, with a short
+  note from each pipeline that uses it, and an option selects steps and notes
+  rather than branching inside them. Three ship: `textbook` (the section and
+  chapter process, unchanged by default, and now able to hand over XML and
+  preview through the STACK API), `bank-improve` (triage, batches and
+  write-back for an existing bank) and `first-question` (one question, no
+  Moodle). `tools/CATALOGUE.md` lists every tool by what it needs.
+- `/run [pipeline] <unit>` runs one unit, and `/status` says where it stands.
+  `/develop-section` and `/develop-chapter` are aliases for `/run textbook
+  section` and `/run textbook chapter`.
+- The roles are renamed `stack-planner`, `stack-author`, `stack-reviewer` and
+  `stack-enricher`. No role publishes: the pipeline does, after the
+  reviewer's pass. The enricher also adds missing tests, and `textbook`'s new
+  `enrich` unit validates and publishes after it.
+- Onboarding (`/start`) asks what you want to do, designs a pipeline, and sets
+  up only what it needs. Run it again to switch or add a pipeline.
+- Starting a section no longer clears `project/content/progress.log`.
+- Quiz settings, page codes and end-of-topic quizzes move from
+  `style-guide.md` to `pipelines/textbook/conventions.md`.
+- `render-check.sh` takes files or folders, replacing `--all` and `--match`.
+- `audit-test-inputs.sh` needs a file or folder.
+- `log.sh` with no project folder prints the line instead of failing.
+- New tools: `extract-question.py --split`, `merge-questions.py`,
+  `bank-baseline.py` and `question-bank.php`. `sync-to-home.sh` is removed.
+- `push-live.sh` no longer adds a new version of an unchanged question that
+  has an image or other file.
 - The kit is now called the STACK Authoring Toolkit, and the README says how
   to get a copy.
 - STACK's guidance for agents comes first: its essentials file before any

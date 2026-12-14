@@ -1,56 +1,14 @@
-# Using the pipeline
+# Using the kit day to day
 
 **Audience: your assistant, and you if you want to understand what it is doing.**
 
-Setup is done and the showcase publishes. This is how you actually make
-questions.
-
----
-
-## The shape of it
-
-```
-  you                planner            author             reviewer
-   |                    |                  |                   |
-   +-- section spec --->|                  |                   |
-   |              plan document            |                   |
-   |                    +----------------->|                   |
-   |                              validated XML                |
-   |                                       +------------------>|
-   |                                                    checks, fixes,
-   |                                                    publishes
-   |<-------------------- report --------------------------------+
-```
-
-Four agents, in `.claude/agents/`:
-
-- **textbook-planner** decides what to build. Reads the source, designs each question,
-  writes a plan document. Writes no XML.
-- **textbook-author** builds it. Executes the plan, validates its own work, hands off
-  only files that pass.
-- **textbook-reviewer** checks it. Re-runs validation rather than trusting the author,
-  works the checklist, fixes small things itself, publishes.
-- **textbook-enricher** improves live content later. A separate quality pass, described
-  at the bottom of this file.
-
-Two slash commands drive them: `/develop-section` for one section,
-`/develop-chapter` for a whole chapter. If your assistant has no slash
-commands, ask in words: "develop Ch5 Section B".
-
-## Why it is split up
-
-You could ask one agent to "write me twenty STACK questions on quadratics". It
-will produce twenty plausible questions, several of which are subtly wrong in
-ways that are invisible until a student hits them. Wrong in interesting ways: a
-marking tree that accepts an unfactorised answer to "factorise this", a test case
-that only passes on one random seed, feedback that tells the student the answer.
-
-The split exists because each agent catches a different class of that. The
-planner is forced to name the misconception before any code exists. The author
-cannot hand off anything that fails validation. The reviewer has fresh eyes and
-an explicit checklist. None of them is optional, and the reviewer re-running
-validation rather than believing the author is the single most valuable habit in
-the whole pipeline.
+Setup is done. This is what applies whichever pipeline you run: choosing
+models, the to-do list in Moodle, frictions, and what goes wrong. The steps of
+each pipeline are in its own folder, `pipelines/<name>/`, and are not repeated
+here. You run a pipeline a unit at a time, `/run [pipeline] <unit>
+<arguments>`, and `/status` says where a unit stands; with no slash commands,
+ask in words. The textbook pipeline also has a guide for you,
+`pipelines/textbook/GUIDE.md`.
 
 ---
 
@@ -59,7 +17,7 @@ the whole pipeline.
 The kit names no models. Which ones exist, what they cost and how good they are
 changes every few months and differs between tools, so you choose, and
 `extensions/harness.md` records your choice. Your assistant asks you at
-onboarding and again before each chapter. This section is what to weigh.
+onboarding and again before a long run. This section is what to weigh.
 
 Two settings matter for each role: the model, and the effort (some tools call it
 reasoning effort or thinking). They matter about equally. A strong model at a
@@ -75,7 +33,7 @@ What each role needs:
   mistranscribed data value, survives every later stage, because the author
   builds the plan faithfully and validation only checks that the questions
   agree with themselves. Give it your strongest model at the highest effort.
-  It runs once per section, so this is cheap.
+  It runs once per unit, so this is cheap.
 - The reviewer (`rigorous`) is the only stage that reads the whole file against
   the source with fresh eyes. Give it a strong model at high effort. If you can,
   make it a different model from the author's, or at least a fresh session: a
@@ -85,63 +43,20 @@ What each role needs:
   medium or high effort is usually enough, because the validators catch its
   mechanical errors. They do not catch content errors, which is what the
   reviewer is for.
-- The enricher (`rigorous`) is an independent second read of live content. Use
-  a different model from the one that authored and reviewed the file.
+- The enricher (`rigorous`) is an independent second read of existing
+  questions. Prefer a different model from the one that authored and reviewed
+  the file, but not at any price: cost comes first.
 
 When the strong model is rationed (a monthly quota, a credit limit, a cost you
 care about), economise on the author first, then the enricher. Keep the planner
-and the reviewer strong. Running out partway through a section is worse than
+and the reviewer strong. Running out partway through a unit is worse than
 choosing modestly at the start: the work stops between roles, often after the
-author and before the review. Before a chapter, check that your allowance covers
-it.
+author and before the review. Before a long run, check that your allowance
+covers it.
 
 Revisit the choice when a new model appears, when your tool changes, when your
-quota or budget changes, and whenever a section's review finds errors the plan
+quota or budget changes, and whenever a unit's review finds errors the plan
 should have prevented.
-
----
-
-## Your first section
-
-Start small. One section, five or six questions.
-
-```
-/develop-section Ch1 Section A
-```
-
-It asks for what it needs (source, page range, output filename, target quiz),
-then runs the three agents. Most of the time goes on validation.
-
-You will be asked to approve the plan. Read it properly, this once. It is the
-cheapest place to catch a misunderstanding: fixing "you have misread what this
-section is teaching" costs thirty seconds at the plan stage and half a day after
-thirty questions are live.
-
-Things worth checking in a plan:
-
-- Is every source item accounted for? Count them.
-- Are at least a third of the questions randomised?
-- For each question, does the "common error to diagnose" describe something a
-  real student would actually do?
-- Do the question types make sense, or has everything become multiple choice
-  because that is easiest?
-
----
-
-## A whole chapter
-
-```
-/develop-chapter Ch4 Further Equations
-```
-
-Same pipeline, run section by section, with one approval gate at the chapter
-plan and then a straight run to first draft. Editorial flags get batched into a
-single list at the end rather than interrupting you a dozen times.
-
-If you want it to run without even the plan gate, say "run unattended".
-
-This is the mode to use once you trust the setup. A chapter runs mostly
-unattended.
 
 ---
 
@@ -159,7 +74,7 @@ non-zero multiple is accepted here. Keep, or ask for a normalised one?[[/todo]]
 Students never see it. The question description is not shown to them, and
 STACK replaces the block with an HTML comment in any case. The first tag says
 who raised the note: `kit-review` for the reviewer, `kit-enrich` for the
-enricher. The second tag is the section.
+enricher. The second tag is the unit.
 
 **Finding them.** Log in to Moodle and open
 
@@ -168,7 +83,7 @@ enricher. The second tag is the section.
 The page is also linked as "Find [[todo]] blocks" from STACK's admin page at
 `<your-moodle>/question/type/stack/adminui/index.php`. It lists every question
 with a todo block in every course where you can edit questions, grouped by tag.
-So `Ch5A` is your list for one section, and `kit-review` is everything the
+So `Ch5A` is your list for one unit, and `kit-review` is everything the
 reviewer has raised. Each question name opens STACK's question dashboard, and
 the preview icon shows the question as a student sees it.
 
@@ -213,11 +128,12 @@ questions with the files on disk and the blocks are lost.
 
 ## Doing it by hand
 
-The agents are available individually, without the slash commands:
+The roles are available individually, without a pipeline:
 
-- "Run the planner on Ch5 Section B"
-- "Run the author on project/content/plans/Ch5_B.md"
-- "Run the reviewer on project/content/drafts/Ch5_B.xml"
+- "Run the planner on <the source, with what to plan>"
+- "Run the author on project/content/plans/<unit-id>.md"
+- "Run the reviewer on project/content/drafts/<file>.xml"
+- "Publish project/content/approved/<file>.xml" (no role publishes)
 
 Useful when you are fixing one thing, or when a run died partway and you want to
 pick it up rather than start again.
@@ -245,85 +161,52 @@ Full runbook: `.claude/skills/moodle-operations/SKILL.md`.
 
 ## Where things live
 
-```
-In the kit (generic, shared):
-reference/                   showcase.xml and the pattern prototypes
-tools/                       scripts
-templates/project/           the skeleton a new project is created from
+The folders of the kit, `extensions/` and `project/`: `README.md`, "What is in
+the box".
 
-In your project (project/, its own git repository):
-project/AGENTS.md            what the project is: sources, locale, Moodle site
-project/project.conf         all the Moodle ids
-project/style-guide.md       rules for this project only
-project/content/drafts/      the author writes here (naming is your project's
-                             to choose; record it in project/AGENTS.md)
-project/content/approved/    the reviewer promotes here; the source of truth
-project/content/plans/       plan documents
-project/feedback/            one document per section, plus lessons-learned.md
-project/sources/             your source material
-```
-
-`project/content/approved/` is the master copy of your work. Commit it, in the
-project's repository. Moodle is a
-rendering target that can be rebuilt from these files; the reverse is not true.
+The XML under `project/content/` is the master copy of your work. Commit it, in
+the project's repository. Moodle is a rendering target that can be rebuilt from
+these files; the reverse is not true.
 
 ---
 
 ## The feedback loop
 
-The reviewer writes `project/feedback/<section-id>.md` after every section, with a
-"lessons for next section" list. Whoever is coordinating reads it and feeds
-those lessons into the next author spawn, which is why section 5 comes out
-better than section 1.
+The reviewer writes `project/feedback/<unit-id>.md` after every unit, with a
+"lessons for the next unit" list. Whoever is coordinating reads it and feeds
+those lessons into the next author spawn, which is why the fifth unit comes
+out better than the first.
 
-When the same issue turns up in two or more sections, it stops being a lesson
+When the same issue turns up in two or more units, it stops being a lesson
 and becomes a rule: promote it to `project/feedback/lessons-learned.md`, and migrate it
 into `style-guide.md` at the next natural boundary.
 
-Do not edit `style-guide.md` mid-chapter. Changing the conventions while a
-chapter is in production makes author and reviewer behaviour drift between
-sections, and you end up with material that is subtly inconsistent in ways that
+Do not edit `style-guide.md` mid-run. Changing the conventions while a run is
+in production makes author and reviewer behaviour drift between units, and
+you end up with material that is subtly inconsistent in ways that
 are tedious to unpick.
 
 ---
 
 ## Frictions: problems with the kit and with STACK
 
-Workarounds keep a chapter moving but fix nothing for the next person. So each
-agent reports anything in the kit or STACK that got in the way of its task (an
-unclear instruction, a failing tool, a STACK bug or gap), with what it cost. A
-workaround counts even when it worked. Agents report only what happened, and
-"none" is the usual answer: asked to look for problems, an assistant will find
-some.
-
-At the end of a run the assistant mentions what came up, says which look worth
-an issue or a small pull request, and asks whether you want to discuss any.
-That is a nudge: nothing is filed unless you ask, and the assistant drafts what
-you choose. STACK issues go to `github.com/maths/moodle-qtype_stack`. The
-author's and reviewer's frictions are also kept in each section's feedback
-document. The rules agents follow are in their own files in `.claude/agents/`.
+Each role reports anything in the kit or STACK that got in its way, with what
+it cost. At the end of a run the assistant offers to draft an issue or pull
+request for those worth one, and for anything you made that could serve
+others; nothing is filed unless you ask. The rules it follows: `AGENTS.md`,
+"Contributing back".
 
 ---
 
 ## Enrichment: the later quality pass
 
-Once a chapter is live and settled, the enricher goes back over it. Its job is
-different from the reviewer's:
-
-- Fill false-branch feedback that is empty or that gives the answer away
-- Add diagnostic nodes where a named misconception is worth catching
-- Make general feedback name the concept rather than just showing algebra
-- Hunt adversarially for grading defects: any answer that would be marked
-  wrongly, in either direction
-
-Run it with a different model from the one that authored and reviewed the file.
-Independence is the point, and a second opinion from the same model is not a
-second opinion. Record the enricher's model in `extensions/harness.md` with that
-in mind.
-
-Cap it at three concurrent enrichers on substantive files. Maxima contention
-scales badly: three each get a session and finish, four or more queue up and one
-times out.
+Once questions have passed review, the enricher goes back over them as a unit
+of its own (textbook's `enrich`, bank-improve's batches): better feedback,
+diagnostic nodes, missing tests, and an adversarial hunt for answers marked
+wrongly. It only edits; the pipeline validates and publishes what passes.
+Prefer a different model from the one that wrote and reviewed the file, where
+cost allows. Run one at a time, like every role: parallel runs queue for
+Maxima, and one times out.
 
 ---
 
@@ -332,7 +215,7 @@ times out.
 **A question passes validation but marks students wrong.** Almost always a
 hardcoded test input in a randomised question: the test value matches seed 1, so
 the validator is happy, while every other seed is broken. Run
-`tools/audit-test-inputs.sh`.
+`tools/audit-test-inputs.sh` on the file.
 
 **A test fails with an EMPTY score rather than a wrong one.** The question never
 set up. Look at the question variables block, not the marking tree. A common
@@ -365,22 +248,3 @@ docker exec <webserver-container> ps -eo pid,etime,cmd | grep -E 'php|maxima'
 
 Work in progress shows a process. A wedged run shows one with a long elapsed
 time and nothing to show for it, or none at all.
-
----
-
-## Working with an AI assistant, if it is new to you
-
-- `AGENTS.md` is read at the start of every session, together with
-  `project/AGENTS.md`, which it reads. Your project's standing instructions go
-  in `project/AGENTS.md`. Keep it short, because it costs context every time.
-- Correct it when it goes wrong, in the moment. "Don't do X, do Y instead" in
-  the middle of a task works, and is much better than letting it finish
-  something wrong.
-- Ask it to explain before it acts, while you are learning: "tell me what this
-  command does before running it".
-- Paste errors verbatim, with the command that produced them. The exact text is
-  the useful part, and paraphrasing throws it away.
-- If a long run goes off the rails, stop it. Escape interrupts. Nothing is
-  precious: the plan documents and the XML are on disk.
-- Do not let it commit. Read the diff and commit yourself. That habit is what
-  keeps you in control of a codebase an agent is writing.

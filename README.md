@@ -3,21 +3,41 @@
 **Audience: you, the human. Everything else is written to be read by your
 assistant.**
 
-This repo holds a pipeline for writing STACK questions for Moodle with an AI assistant: agents,
-skills, tooling, content rules and a theme. It assumes no particular subject, level or syllabus. 
-You point it at your own material and your own Moodle site.
+This repo helps you write STACK questions for Moodle with an AI assistant. It
+assumes no particular subject, level or syllabus: you point it at your own
+material and, if you publish, your own Moodle site. It has three kinds of part:
 
-This folder becomes your project. Everything lives inside it, including the agent
-definitions in `.claude/`. Nothing is installed elsewhere on your machine, so the
-whole thing is undone by deleting the folder. If you later run several authoring
-projects and want them to share one pipeline, see `docs/MULTIPLE-PROJECTS.md`.
+- **Tools**: scripts that validate, preview, publish and move questions, each
+  usable on its own. `tools/CATALOGUE.md` lists them by what they need, from
+  nothing but an XML file up to a Moodle site.
+- **Roles**: four agents with separate jobs (planner, author, reviewer,
+  enricher), plus the content rules they work to: the style guide, the
+  reviewing checklist and a reference question for every pattern.
+- **Pipelines**: tested processes that combine roles and tools for one job.
+  `pipelines/README.md` describes the format, and how to adapt one or write
+  your own.
+
+Three pipelines ship with the kit:
+
+| Pipeline | Suits | The easy path, after `/start` |
+|---|---|---|
+| `textbook` | an author with a book, notes or worksheets who wants interactive quizzes | `/run section Ch1 A`, then `/run chapter Ch2` once you trust it. Needs Moodle in Docker, or only the STACK API if you import the XML yourself |
+| `bank-improve` | an author with an existing question bank to improve: more tests, better feedback, fuller PRTs | `/run triage <export.xml>`, approve the scope, then `/run batch` until done and `/run write-back`. Needs Docker and the STACK API |
+| `first-question` | a newcomer trying STACK, or anyone prototyping one question | `/run question "eigenvectors of a 2 by 2 matrix"`. Needs Docker and the STACK API, no Moodle |
+
+`/status` says where the current piece of work stands. If your assistant has
+no slash commands, ask in words. The textbook pipeline has a guide for you,
+`pipelines/textbook/GUIDE.md`.
+
+Everything lives inside this folder, your project included. Nothing is
+installed elsewhere on your machine, so deleting the folder undoes it all.
 
 It was built for and tested with Claude Code, and is written to work with any
 command-line AI assistant that reads `AGENTS.md`, such as GitHub Copilot CLI,
-Codex CLI or Gemini CLI. The content, the style guide, the checklist and the
-tools are not tool-specific. On first use your assistant checks what your tool
-can do and records it in `extensions/harness.md`. It asks you one thing: which
-model and effort level each role should use. The kit names no models;
+Codex CLI or Gemini CLI. On first use your assistant checks what your tool
+can do and records it in `extensions/harness.md`, with a model and effort
+level for each role: it proposes them, and asks you only if you know the
+models well enough to choose. The kit names no models;
 `docs/WORKFLOW.md`, "Choosing models and effort", explains what to weigh. Tools
 other than Claude Code have not yet been tested end to end.
 
@@ -33,12 +53,15 @@ cd STACK-Authoring-Toolkit
 Then open your assistant **in this folder** and type `/start`, or ask it to follow
 `docs/ONBOARDING.md`. The folder has to be the working directory itself: if
 you open a session in the parent, nothing here loads, and you get an ordinary
-assistant that has never heard of the pipeline and cannot tell you so. It will work out what you already have installed, ask what it
-cannot detect, and configure the kit for your project.
+assistant that has never heard of the kit and cannot tell you so.
 
-You are well served by opening these files and understanding what is in them, and
-you will get more out of the kit if you do. But you do not *need* to read anything beyond
-this readme file to get started.
+Onboarding asks what you want to do and looks at your material, then proposes
+a pipeline (a shipped one, as it is or adapted), writes the design into
+`project/`, and installs only what that pipeline needs. Run `/start` again
+later to switch or add a pipeline.
+
+You need read nothing beyond this readme to start, but you will get more out
+of the kit if you open its files.
 
 ## What this contains, and what it does not
 
@@ -47,13 +70,12 @@ authored question banks. The only XMLs here are the showcase and the pattern
 prototypes, which exist to demonstrate conventions and were written for that
 purpose.
 
-You will need to provide your own source material. This might be a textbook you wish to 'STACKify',
-your lecture notes, or something similar that has been carefully designed in a different context.
-Like many things in life, the quality of the input (i.e. your source files) is the primary factor
-in determining the quality of the output (i.e. your interactive, STACKified textbook).
-The old 'garbage in, garbage out' mantra very much applies here.
+You provide the material: a textbook you wish to 'STACKify', your lecture
+notes, an existing question bank, or a short brief. The quality of the input is
+the primary factor in the quality of the output; 'garbage in, garbage out'
+very much applies.
 
-What it does contain is the method: agents, commands, skills, tooling, the style
+What it does contain is the method: tools, roles, pipelines, skills, the style
 guide and the reviewing checklist, plus a Moodle theme.
 
 The project settings template, `templates/project/project.conf`, ships with the
@@ -66,26 +88,9 @@ using the kit against any server that matters.
 ## The kit and your project
 
 This folder is the kit. Your own work lives inside it, in two folders the kit
-ignores: `project/`, a separate git repository for one course, and
-`extensions/`, your own instructions that apply across all your projects:
-
-```
-STACK-Authoring-Toolkit/      the kit: clone this, and run the assistant here
-├── AGENTS.md                 standing instructions; reads extensions/AGENTS.md
-│                             and project/AGENTS.md
-├── .claude/  tools/  style-guide.md  reference/  ...
-├── extensions/               yours, across projects: optionally its own repository
-│   ├── AGENTS.md             an index of your extension files
-│   ├── harness.md            how your assistant tool runs the pipeline
-│   └── ...                   your own instructions, guidance and templates
-└── project/                  your project: its own git repository
-    ├── AGENTS.md             what the project is: sources, locale, Moodle site
-    ├── project.conf          your Moodle ids
-    ├── style-guide.md        rules for this project only
-    ├── content/              plans, drafts, approved questions
-    ├── feedback/             section reviews
-    └── sources/              your source material
-```
+ignores: `project/`, a separate git repository for one project, and
+`extensions/`, your own instructions that apply across all your projects. Both
+are at the end of the tree in "What is in the box".
 
 Onboarding (`/start`) creates `project/` for you from `templates/project/`, and
 `extensions/` from `templates/extensions/`. Updating the kit is a `git pull` in
@@ -108,90 +113,87 @@ VERSION  CHANGELOG.md      the kit's version, and what changed in each release
 CONTRIBUTING.md            how to report a problem or propose a change
 AGENTS.md                  standing instructions for the assistant (never rewritten)
 CLAUDE.md  GEMINI.md       one-line stubs that import AGENTS.md
-style-guide.md             content conventions: the agents' authority
+style-guide.md             content conventions: the roles' authority
 reviewing-checklist.md     what the reviewer works through
+
+pipelines/                 README.md (the format), textbook (with
+                           GUIDE.md, for you), bank-improve, first-question
+tools/                     the scripts; CATALOGUE.md lists them all
 
 docs/
   SETUP.md                 from nothing to a working install
-  ONBOARDING.md            setup interview, for your assistant
-  WORKFLOW.md              using the pipeline day to day
+  ONBOARDING.md            gathering and designing, for your assistant
+  WORKFLOW.md              day to day: what applies to every pipeline
   LESSONS.md               why the rules are the rules
   MULTIPLE-PROJECTS.md     optional: sharing one kit across several projects
   UPGRADING.md             only for kits set up with an earlier version
 
 .claude/
-  agents/                  textbook-{planner,author,reviewer,enricher}
-  commands/                /start, /develop-section, /develop-chapter
+  agents/                  stack-{planner,author,reviewer,enricher}: the
+                           role cores; each pipeline adds notes in roles/
+  commands/                /start, /run, /status, and the aliases
+                           /develop-section, /develop-chapter
   skills/                  question types, JSXGraph, Moodle operations,
                            quiz settings, reading source material
-
-tools/
-  setup-workspace.php      creates the sandbox and review courses
-  create-live-course.php   creates a course to publish into
-  api-check.sh             fast validation, seconds per question
-  test-question.sh         full validation, the gate before publishing
-  audit-test-inputs.sh     catches the silent wrong-marking defect class
-  push-review.sh           preview a draft as a student sees it
-  push-live.sh             publish
-  render-check.sh          confirms a question renders correctly on the page
-  show-ta.sh               prints a free-text question's model working on every seed
-  quiz-admin.php           create and configure quizzes
-  run-role.sh              runs a role as its own process, for assistants without subagents
-  migrate-to-project-folder.sh  only for kits set up before October 2026
-  ...and several smaller utilities
 
 reference/
   showcase.xml             thirteen questions, one per pattern: the golden reference
   prototypes/              working templates for the harder patterns
+  spec-format.md           the question spec the planner writes and the
+                           author builds from
 
+templates/pipeline/        the skeleton of a new pipeline
 templates/project/         the skeleton onboarding copies to project/
 templates/extensions/      the skeleton onboarding copies to extensions/
 
-extensions/                your own cross-project instructions (not part of the kit)
-project/                   your project (not part of the kit; see above)
-
 moodle-theme/textbook/     a Boost child theme that makes quizzes read as
                            textbook pages rather than as tests
+
+extensions/                yours, across projects: optionally its own repository
+  AGENTS.md                an index of your extension files
+  harness.md               how your assistant tool runs the roles
+  ...                      your own instructions, guidance and templates
+project/                   your project: its own git repository
+  AGENTS.md                what the project is, its pipelines and options
+  course.md                the students, the scope, standard background
+  project.conf             your Moodle ids, if you use Moodle
+  style-guide.md           rules for this project only
+  pipelines/               optional: pipelines adapted or written for it
+  content/plans/           each unit's specs (reference/spec-format.md)
+  content/drafts/          drafts (naming is yours; record it in AGENTS.md)
+  content/approved/        what passed review: the master copy
+  feedback/                one document per unit, plus lessons-learned.md
+  sources/                 your source material, or a bank's export
 ```
 
 ---
 
-## How it works, in one page
+## How the roles work together
 
-You write nothing by hand. You describe a section/chapter/page from your source material; four agents produce it.
+You write nothing by hand. Each pipeline uses some of four roles:
 
-**planner** reads your source material and designs the section: every question's
-type, its variables and ranges, its marking tree, its test cases, and
-specifically what misconception each question should diagnose. It writes a plan
-document and no code.
-
-**author** executes the plan. It writes the Moodle XML, embeds test cases,
-validates its own work, and only hands off files that pass.
-
-**reviewer** checks it. It re-runs validation rather than trusting the author,
-works through the checklist, fixes small things itself, sends substantive
-problems back, and publishes what passes.
-
-**enricher** goes back over live content later as an independent quality pass:
-better feedback, more diagnostics, and an adversarial hunt for questions that
-would mark a student wrongly.
-
-Two slash commands drive them: `/develop-section` and `/develop-chapter`. If
-your assistant has no slash commands, ask in words: "develop Ch5 Section B".
-
-### Why bother with four agents
+- **planner** reads your source and designs each question: its type, variables
+  and ranges, marking tree, test cases, and the misconception it should
+  diagnose. It writes a plan and no code.
+- **author** writes the Moodle XML, embeds test cases, validates its own work,
+  and hands off only files that pass.
+- **reviewer** re-runs validation rather than trusting the author, works
+  through the checklist, fixes small things, sends substantive problems back,
+  and approves what passes. The pipeline then publishes it or hands it to you.
+- **enricher** improves questions that already exist: better feedback, more
+  diagnostics, missing tests, and an adversarial hunt for answers that would
+  be marked wrongly. It edits only; the pipeline validates and publishes.
 
 You could ask one agent for twenty questions on quadratics. You would get twenty
 plausible questions, several subtly wrong in ways nothing surfaces until a
 student hits them: a marking tree that accepts an unfactorised answer to
 "factorise this", a test case that only passes on one random seed, feedback that
-gives the answer away.
-
-Splitting the job is what catches those. The planner has to name the
-misconception before any code exists. The author cannot hand off a file that
-fails validation. The reviewer has fresh eyes and an explicit list. The single
-most valuable habit in the whole thing is the reviewer re-running validation
-instead of believing the author.
+gives the answer away. Splitting the job is what catches those. The planner has
+to name the misconception before any code exists. The author cannot hand off a
+file that fails validation. The reviewer has fresh eyes and an explicit list.
+The single most valuable habit in the whole kit is the reviewer re-running
+validation instead of believing the author. Every pipeline keeps it
+(`AGENTS.md`, "Rules").
 
 ---
 
@@ -205,12 +207,12 @@ In my experience, the quality of the questions produced is generally very high.
 The question text, feedback, and PRTs are all *usually* very good. That said, quality varies,
 particularly when authoring questions on a new, unfamiliar, or esoteric topic.
 
-The pipeline will confirm whether a question imports, sets up, and grades its own test
-cases correctly. It cannot tell you whether a figure is the right picture,
+Validation will confirm whether a question imports, sets up, and grades its own
+test cases correctly. It cannot tell you whether a figure is the right picture,
 whether the feedback teaches anything, whether the difficulty progression makes
 sense, whether a distractor is accidentally true, or whether you are asking the
-right question. Those need your eyes. The reviewer flags them but will only resolve them
-in relatively trivial cases.
+right question. Those need your eyes. The reviewer flags them but will only
+resolve them in relatively trivial cases.
 
 There is also a specific bug class the tooling exists to catch but does not catch
 consistently on its own: a question that validates cleanly and marks students wrongly. `docs/LESSONS.md`
@@ -221,7 +223,7 @@ opens with it. It is worth 5 minutes of your time to read and understand this fi
 ## Realistic expectations
 
 - Setup is mostly downloads. Do it with your assistant alongside you.
-- Start with one small section, not a chapter. Most of the time goes on
+- Start small: one section, or one batch of a bank. Most of the time goes on
   validation.
 - Validation is slow and produces no output while running. That is normal. Let
   it block; do not background it and poll.
@@ -244,8 +246,7 @@ the difference:
 - Ask it to explain before acting while you are learning: "tell me what this
   command does before you run it".
 - Paste errors verbatim with the command that produced them. The exact text is
-  the useful part. Uploading screenshots is also useful for the same purpose. I recommend
-  choosing a terminal that accepts pasted images.
+  the useful part. Screenshots help too: choose a terminal that accepts them.
 - Do not let it commit. Read the diff and commit yourself.
 - Escape interrupts a run. Nothing is precious; the plans and XML are on disk.
 
@@ -260,13 +261,14 @@ working with it on the questions afterwards.
 Most of the kit is subject-neutral. The places where you will want to make it
 yours:
 
-- `project/AGENTS.md`: what the project is, where questions come from, how you
-  want to be worked with. Onboarding fills in every placeholder.
+- `project/AGENTS.md`: what the project is, its pipelines and their options,
+  and how you want to be worked with. Onboarding fills it in.
+- `project/pipelines/`: a shipped pipeline adapted for this project, or one of
+  your own (`pipelines/README.md`). Copy rather than edit the kit's.
 - `project/style-guide.md`: rules for your project only. The kit's
   `style-guide.md` holds the rules for every project: the prose-anchor table and
   the common-error table are examples of a form you can extend with your own
-  topics, and there is a section at the end on adapting to a different level. A
-  rule that would hold for any textbook is worth proposing for the kit.
+  topics, and there is a section at the end on adapting to a different level.
 - `project/project.conf`: your Moodle ids. The only place ids should live.
 - `moodle-theme/textbook/scss/textbook.scss`: colours and typography are SCSS
   variables at the top. The CSS class prefix is `tb-`; rename it if you like, but
@@ -274,15 +276,15 @@ yours:
 - `.claude/skills/textbook-source-material/`: the marker map for your own source
   material, if you are working from an existing text.
 
-The one thing worth not changing until you have reason to: the four-agent split
-and the reviewer re-validating. That structure is where the reliability comes
-from.
+The one thing worth not changing: the rules every pipeline keeps, above all
+the separate roles and the reviewer re-validating. That is where the
+reliability comes from.
 
 ---
 
 ## Provenance
 
-This pipeline was built and used in production on the SMP interactive textbook
+The kit was built and used in production on the SMP interactive textbook
 project, an adaptation of an existing A-level and GCSE textbook series into
 interactive STACK content. It has been exercised across three books. A case study
 describing that project is forthcoming on the STACK site, at

@@ -4,6 +4,37 @@
 the kit.** Newest change first. If your kit predates several, do the oldest
 one first.
 
+## Pipelines (December 2026)
+
+A project set up for the old section and chapter process is now a project
+running the `textbook` pipeline, whose defaults behave as before. `git pull`
+brings the change, and nothing in Moodle changes. Then:
+
+1. **Rename the roles in your own files.** The roles are now `stack-planner`,
+   `stack-author`, `stack-reviewer` and `stack-enricher` (were `textbook-*`).
+   Find any mention with `grep -rn "textbook-" project/ extensions/`, and
+   rename each role name found to `stack-*`.
+2. **Moved style-guide sections.** "Quiz settings", "Page codes in question
+   names" and "End-of-topic review quizzes" moved from `style-guide.md` to
+   `pipelines/textbook/conventions.md`. Update any citation of them in
+   `project/style-guide.md` or your instructions.
+3. **Changed tools.** `tools/render-check.sh` takes files or folders
+   (`project/content/approved` for the old `--all`); `--match` is gone.
+   `tools/audit-test-inputs.sh` needs a file or folder argument. Update any
+   script or instruction of yours that calls them the old way.
+4. **No role publishes.** If you dispatch the reviewer or the enricher
+   directly, publish its file yourself once it passes
+   `tools/test-question.sh`. Steps your instructions copied from the old
+   `develop-section.md` or `develop-chapter.md` now live in
+   `pipelines/textbook/pipeline.md`.
+5. **If you ran `tools/sync-to-home.sh`**, now removed, remove what it
+   installed: `while read -r f; do rm -rf ~/.claude/"$f"; done <
+   ~/.claude/.kit-manifest; rm ~/.claude/.kit-manifest`.
+
+Optionally, name the pipeline and its options in `project/AGENTS.md`, as
+`templates/project/AGENTS.md` shows. To add another pipeline, run `/start`
+again and say what you want to do.
+
 ## A local copy of STACK's source (November 2026)
 
 Optional, and nothing breaks without it. The assistant now reads STACK's
@@ -56,8 +87,9 @@ Then:
 1. Look for any remaining mentions of the old name and change them to
    `AGENTS.md`: `grep -n CLAUDE project/*.md extensions/*.md`.
 2. Start a session. The assistant finds `extensions/harness.md` missing and
-   fills it in (`docs/ONBOARDING.md`, Stage 0), recording what your tool can do,
-   and asks you which model and effort level each role should use.
+   fills it in (`docs/ONBOARDING.md`, "The harness, once per machine"),
+   recording what your tool can do, and asks you which model and effort level
+   each role should use.
 
 Nothing in Moodle changes, and nothing else in `project/` moves.
 
