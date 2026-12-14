@@ -1,21 +1,21 @@
 # Lessons learned
 
 The intake log for new rules. The planner and the author read this before
-starting a section, so anything here changes behaviour immediately.
+starting a unit, so anything here changes behaviour immediately.
 
 ## How this file works
 
-- The reviewer writes per-section feedback into `project/feedback/<section-id>.md`.
-- When the same issue turns up in two or more sections, it stops being a
+- The reviewer writes per-unit feedback into `project/feedback/<unit-id>.md`.
+- When the same issue turns up in two or more units, it stops being a
   one-off and gets promoted here.
-- At a natural boundary (the end of a chapter or a book), migrate the entries
+- At a natural boundary (the end of a run, such as a book), migrate the entries
   here and clear this file: a rule for this project only goes into
-  `project/style-guide.md`; a rule that would hold for any textbook is proposed
+  `project/style-guide.md`; a rule that would hold for any project is proposed
   for the kit's `style-guide.md`.
 
 Why the two-stage process: the style guide should not change mid-production run,
-because shifting the conventions while a chapter is being written makes author
-and reviewer behaviour drift between sections. This file is where a new rule
+because shifting the conventions while a run is in production makes author
+and reviewer behaviour drift between units. This file is where a new rule
 waits.
 
 Keep entries short and actionable. State the rule, then why, then where it

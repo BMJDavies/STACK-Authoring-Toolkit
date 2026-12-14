@@ -13,9 +13,19 @@ generic rules or with the user's extensions, this file wins.
 <One or two sentences: what is being built.> The students, the scope and
 standard background are in `project/course.md`.
 
+## Pipelines
+
+Pipelines: <the pipelines this project uses, default first>
+Options: <none, or e.g. "textbook: output xml, preview api; bank-improve: user-review per-unit">
+
+The first named is the default for a bare `/run`. `pipelines/README.md` in the
+kit describes them and their options.
+
 ## Where the questions come from
 
-Questions are adapted from <source material> in `project/sources/`.
+Questions are adapted from <source material> in `project/sources/`. <Or, with
+no source: original, written from briefs; or the questions of an existing bank,
+which keep their own provenance.>
 
 Locale: <where the students are; currency, names, places and units to use>.
 

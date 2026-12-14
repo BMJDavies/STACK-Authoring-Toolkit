@@ -1,11 +1,11 @@
 # Harness binding
 
-<!-- Template from the kit (templates/extensions/harness.md). Onboarding Stage 0
-replaces every <...> with a value and deletes this comment. Until then the kit
-treats the binding as missing. -->
+<!-- Template from the kit (templates/extensions/harness.md). Onboarding ("The
+harness, once per machine") replaces every <...> with a value and deletes this
+comment. Until then the kit treats the binding as missing. -->
 
-How this kit runs in the assistant tool on this machine. Re-run Stage 0 of
-`docs/ONBOARDING.md` after changing or upgrading the tool.
+How this kit runs in the assistant tool on this machine. Re-run "The harness,
+once per machine" in `docs/ONBOARDING.md` after changing or upgrading the tool.
 
 Tool and version: <...>. Recorded: <date>.
 
@@ -13,7 +13,7 @@ Tool and version: <...>. Recorded: <date>.
 
 - Subagents: <yes / no>
 - Effort can be set per dispatch: <yes / no>
-- `/develop-section` as a command: <yes / no>
+- `/run` as a command: <yes / no>
 
 ## Dispatching the roles
 
@@ -26,7 +26,7 @@ effort applies to every role.
 ## Models and effort
 
 Chosen by the user at onboarding, from the guidance in `docs/WORKFLOW.md`, "Choosing
-models and effort". Reviewed before each chapter.
+models and effort". Reviewed before a long run.
 
 | Role | Tier | Model here | Effort here |
 |---|---|---|---|
