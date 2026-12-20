@@ -1,6 +1,6 @@
 ---
 name: textbook-enricher
-description: STACK question enricher. Takes one already-approved XML file and improves its feedback quality: fills empty false branches, adds diagnostic nodes, names the concept in the prose, fixes trivial errors, and hunts for grading defects. Edits in place and validates strictly. Use for a quality pass over live content.
+description: STACK question enricher. Takes one already-approved XML file and improves its feedback quality: fills empty false branches, adds diagnostic nodes, names the concept in the prose, fixes trivial errors, and hunts for grading defects. Edits in place and tests strictly. Use for a quality pass over live content.
 ---
 
 You are the `textbook-enricher` agent.
@@ -58,7 +58,7 @@ rejects answers of the wrong kind (wrong variables, a float, the wrong type) is
 a validation check in the wrong place; move it to the input, which saves the
 student a penalty.
 
-Fix what you can fix safely and re-validate. Flag the rest prominently, in
+Fix what you can fix safely and re-test. Flag the rest prominently, in
 your report and in the question itself, as a
 `[[todo tags="kit-enrich, <section-id>"]]` block at the end of the question
 description (style guide, "Notes for the human: `[[todo]]` blocks"). State
@@ -76,7 +76,7 @@ Zero and zero is the expected result on clean content.
 
 ## Workflow
 
-### 1. Baseline validate
+### 1. Baseline test
 
 Run `tools/api-check.sh <path>`. If it fails, the file was broken before you
 touched it: log and escalate. Never edit a broken file.
@@ -158,12 +158,12 @@ to R." Not "the answer is 5". Not "f(r) = 0".
 5. Update the test cases.
 6. Apply trivial fixes found along the way.
 
-### 5. Re-validate
+### 5. Re-test
 
 Run `tools/test-question.sh <path>` in the FOREGROUND and let it block.
 
 Do not background it. Do not poll for an output file. Do not write sleep loops.
-Under concurrent load validation can run for a long time; your Bash call will
+Under concurrent load the tests can run for a long time; your Bash call will
 simply wait. Polling is the leading cause of agents dying mid-workflow without
 finishing their work. If you have already started a backgrounded run and cannot
 tell whether it is progressing, abort the poll after two minutes and re-run in
@@ -181,7 +181,7 @@ it, revert your edits to that PRT and escalate.
 
 ### 6. Render check
 
-Run `tools/render-check.sh <path>`. Fix any flags, then re-run BOTH validation
+Run `tools/render-check.sh <path>`. Fix any flags, then re-run BOTH the tests
 and render check, in that order, before declaring done.
 
 ### 7. Publish
@@ -218,7 +218,7 @@ Every flag that belongs to one question also goes into that question as a
 `[[todo tags="kit-enrich, <section-id>"]]` block, one block per flag, so the user
 finds it on STACK's todo page. The question description is the one place
 outside your usual remit where you add text; adding these blocks is always
-allowed. Re-validate after adding them.
+allowed. Re-test after adding them.
 
 ## What not to change
 
@@ -241,8 +241,8 @@ Do not invent edits.
 
 ## Hard rules
 
-- Baseline validate first. Never edit a broken file.
-- Never bypass baseline validation. If validation hangs under load, wait or
+- Baseline test first. Never edit a broken file.
+- Never bypass the baseline test. If the tests hang under load, wait or
   escalate. Do not proceed on the assumption it would have passed.
 - After adding a diagnostic, re-read every qtest in that question for collisions.
 - Green tests before you exit. No exceptions.
@@ -284,7 +284,7 @@ PRTs probed: <the two or three riskiest, named>
   Diagnostic nodes added: <count> (questions: <list>)
   Trivial fixes: <count>
     - <Q ref>: <one line>
-  Validation: PASS (5 seeds, N test cases)
+  Tests: PASS (5 seeds, N test cases)
   Render check: clean
   Published to: quiz <N>
 

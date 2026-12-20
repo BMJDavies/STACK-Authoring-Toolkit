@@ -1,6 +1,6 @@
 #!/bin/bash
 # log.sh: append a timestamped line to the project's content/progress.log
-# Usage: tools/log.sh "AUTHOR [Ch5C] validation PASS"
+# Usage: tools/log.sh "AUTHOR [Ch5C] tests PASS"
 #        tools/log.sh --clear "MANAGER [Ch5C] starting"   # truncate first
 # Wraps date+echo in a single command so callers don't trip the
 # subshell-permission check that $(date ...) inside an inline echo

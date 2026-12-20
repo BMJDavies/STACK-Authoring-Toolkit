@@ -128,8 +128,8 @@ docs/
 tools/
   setup-workspace.php      creates the sandbox and review courses
   create-live-course.php   creates a course to publish into
-  api-check.sh             fast validation, seconds per question
-  test-question.sh         full validation, the gate before publishing
+  api-check.sh             fast tests, seconds per question
+  test-question.sh         full tests, the gate before publishing
   audit-test-inputs.sh     catches the silent wrong-marking defect class
   push-review.sh           preview a draft as a student sees it
   push-live.sh             publish
@@ -169,9 +169,9 @@ specifically what misconception each question should diagnose. It writes a plan
 document and no code.
 
 **author** executes the plan. It writes the Moodle XML, embeds test cases,
-validates its own work, and only hands off files that pass.
+tests its own work, and only hands off files that pass.
 
-**reviewer** checks it. It re-runs validation rather than trusting the author,
+**reviewer** checks it. It re-runs the tests rather than trusting the author,
 works through the checklist, fixes small things itself, sends substantive
 problems back, and publishes what passes.
 
@@ -192,8 +192,8 @@ gives the answer away.
 
 Splitting the job is what catches those. The planner has to name the
 misconception before any code exists. The author cannot hand off a file that
-fails validation. The reviewer has fresh eyes and an explicit list. The single
-most valuable habit in the whole thing is the reviewer re-running validation
+fails its tests. The reviewer has fresh eyes and an explicit list. The single
+most valuable habit in the whole thing is the reviewer re-running the tests
 instead of believing the author.
 
 ---
@@ -216,7 +216,7 @@ right question. Those need your eyes. The reviewer flags them but will only reso
 in relatively trivial cases.
 
 There is also a specific bug class the tooling exists to catch but does not catch
-consistently on its own: a question that validates cleanly and marks students wrongly. `docs/LESSONS.md`
+consistently on its own: a question that passes its tests and marks students wrongly. `docs/LESSONS.md`
 opens with it. It is worth 5 minutes of your time to read and understand this file.
 
 ---
@@ -225,8 +225,8 @@ opens with it. It is worth 5 minutes of your time to read and understand this fi
 
 - Setup is mostly downloads. Do it with your assistant alongside you.
 - Start with one small section, not a chapter. Most of the time goes on
-  validation.
-- Validation is slow and produces no output while running. That is normal. Let
+  testing.
+- Testing is slow and produces no output while running. That is normal. Let
   it block; do not background it and poll.
 
 ---
@@ -278,7 +278,7 @@ yours:
   material, if you are working from an existing text.
 
 The one thing worth not changing until you have reason to: the four-agent split
-and the reviewer re-validating. That structure is where the reliability comes
+and the reviewer re-testing. That structure is where the reliability comes
 from.
 
 ---

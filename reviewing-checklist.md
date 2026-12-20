@@ -59,7 +59,7 @@ this file and the style guide win.
 ## Inputs and validation
 
 Validation decides whether an answer is the right kind of object; the PRT
-decides whether it is correct. See the style guide, "Inputs".
+decides whether it is correct. See the style guide, "Three jobs" and "Inputs".
 
 - [ ] Every single-number input is `numerical` (`forbidfloat=1`,
       `requirelowestterms=0` for exact answers), not `algebraic`
@@ -90,7 +90,7 @@ style guide, "Question tests". Check:
 - [ ] One case per distinct route where the PRT has diagnostic nodes, including
       routes that end at the same leaf
 - [ ] **Every `<expectedanswernote>` is the full route**, checked against the
-      PRT's design, not against the validator's output
+      PRT's design, not against the test tool's output
 - [ ] **No hardcoded literals in randomised questions.** Run
       `tools/audit-test-inputs.sh <file>`. Any flagged `<testinput>` must
       reference `ta` / `ta1` / `ta+1`, not a value that only matches one seed.
@@ -102,7 +102,7 @@ You cannot test every combination. Test at least a couple of examples per path.
 ## Run the tests
 
 - [ ] **BLOCKING.** Tests have actually been executed and passed, not just
-      written. Re-run validation yourself rather than trusting the author.
+      written. Re-run the tests yourself rather than trusting the author.
 - [ ] **BLOCKING.** `tools/render-sweep.sh <file>` reports no flags. It renders
       every deployed seed and catches `\\` before `{@...@}`, 0 or ±1
       coefficients before a symbol, a negative value after `+`, `-`, `\cdot`
@@ -129,7 +129,8 @@ You cannot test every combination. Test at least a couple of examples per path.
       answertest-generated feedback")
 - [ ] **Every false branch has non-empty feedback**, and it hints at the method
       rather than giving the answer. Routing nodes are the exception: their
-      false feedback must stay empty.
+      false feedback stays empty when the next node diagnoses the same thing,
+      but a node checking an independent condition gives its own.
 - [ ] **Diagnostic coverage.** Every scored PRT in a randomised question has at
       least one diagnostic node targeting a named common error. A scored PRT
       with only generic false feedback is a defect unless it carries a code
@@ -149,6 +150,13 @@ You cannot test every combination. Test at least a couple of examples per path.
 - [ ] **General feedback contains a full worked solution** for every question
       except trivial arithmetic, with prose that names the concept
 - [ ] Points awarded on each branch are numerically correct
+- [ ] **Credit follows the project's policy** (`project/course.md`, "Credit and
+      feedback policy", or the kit's default): no criterion is credited or
+      denied against it, and the tests' expected scores show it
+- [ ] **Feedback reveals no answer** to this part or a later one, unless the
+      policy allows it
+- [ ] **Answer notes** are distinct and say what the route means, so a teacher
+      reading a report understands them
 
 ---
 

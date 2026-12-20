@@ -4,6 +4,15 @@
 the kit.** Newest change first. If your kit predates several, do the oldest
 one first.
 
+## A credit and feedback policy (December 2026)
+
+The kit's `templates/project/course.md` has a new section, "Credit and feedback
+policy". Copy it to the end of your `project/course.md` and fill in the choices
+you want; a setting you leave as it is takes the kit's default, which is what
+the kit did before (a PRT scores 1 or 0). Nothing else needs to change. If a
+project's own files mention the pipeline's "validation" step, it is now called
+"testing" in the kit; the old word still works.
+
 ## Export tool replaced (December 2026)
 
 `tools/sync-from-moodle.php` is gone. Pull a quiz back out of Moodle with
@@ -143,7 +152,7 @@ local settings and your assistant's memory for that folder carry over too.
 
 - **Read `project/CLAUDE.md`.** It is your old project instructions with the
   paths updated. Sections that repeat the kit's generic instructions (content
-  rules, the pipeline, validation commands) can be deleted: the kit's
+  rules, the pipeline, test commands) can be deleted: the kit's
   `CLAUDE.md` now provides them and imports yours.
 - **Run one tool end to end**, for example
   `tools/test-question.sh project/content/approved/<a file>.xml`.

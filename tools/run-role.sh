@@ -11,7 +11,7 @@
 # .claude/agents/textbook-<role>.md. <input> is free text: a section reference
 # for the planner; plan or XML paths, quiz id and notes for the others.
 #
-# A role run this way is told not to write to Moodle: to validate, then stop
+# A role run this way is told not to write to Moodle: to test, then stop
 # where its role says to publish and report what it would have done. The
 # coordinating session, which the user is watching, publishes after asking.
 # Nothing enforces this, so do not give a role run this way permissions you
@@ -159,7 +159,7 @@ if they are not already in your context.$PROJECT_NOTE
 Where your role says to ask or escalate to the user, stop at that point and put
 the question in your final report instead of waiting.
 
-Do not write to Moodle. Validation is allowed (\`tools/api-check.sh\`,
+Do not write to Moodle. Testing is allowed (\`tools/api-check.sh\`,
 \`tools/test-question.sh\`, which uses the sandbox). Publishing and previewing
 (\`tools/push-live.sh\`, \`tools/push-review.sh\`) and creating or changing quizzes
 are not: where your role says to do one, stop there and report what you would

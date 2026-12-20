@@ -13,23 +13,23 @@ Read it once now. Come back to it when something baffling happens.
 
 ## The expensive class of bug
 
-The worst bugs in STACK authoring share a shape: **the question validates
+The worst bugs in STACK authoring share a shape: **the question passes its tests
 cleanly, and marks students wrongly.**
 
 A hardcoded test input in a randomised question is the canonical example. The
-test value matches seed 1. The validator deploys seed 1 among others, the test
+test value matches seed 1. The test tool deploys seed 1 among others, the test
 passes, everything is green. In production, students get seeds 2 through 400,
 type the correct answer, and are marked wrong. Nothing anywhere reports a
 problem. You find out when a student complains, or you never find out.
 
-The general lesson: **your validator tells you a question is self-consistent,
+The general lesson: **your tests tell you a question is self-consistent,
 not that it is correct.** Everything that follows is a variation on that.
 
 Practical consequences:
 
 - Run `tools/audit-test-inputs.sh` before approving anything.
 - Never trust a single seed. If something works, ask which seeds you tested.
-- Make the reviewer re-run validation rather than believing the author. This
+- Make the reviewer re-run the tests rather than believing the author. This
   costs minutes and catches drift.
 - A separate adversarial pass (the enricher's grading-defect sweep) is worth its
   cost. Ask "which answer would this mark wrongly?", in both directions: a wrong
@@ -101,9 +101,9 @@ broken file gets edited. Cap concurrency at three.
 
 ---
 
-## Backgrounding a validation loses the work
+## Backgrounding a test run loses the work
 
-Validation produces no output while it runs, and can run for hours on a large
+Testing produces no output while it runs, and can run for hours on a large
 file under load. It is very tempting to background it and poll.
 
 Do not. We lost three agents out of three in one batch to this. The pattern is
@@ -140,7 +140,7 @@ subtly broken content.
 
 Default to per-question edits through the pipeline. If a bulk edit is genuinely
 mechanical (renaming a CSS class, say), do it with a dry run and a tag-count
-integrity check before and after, and validate the result. That is the safe procedure
+integrity check before and after, and test the result. That is the safe procedure
 to produce this kit's reference files.
 
 ---

@@ -1,6 +1,6 @@
 ---
 name: moodle-operations
-description: Runbook for the validate, preview, publish and sync workflow. Wraps every script under tools/ so agents know what to run when.
+description: Runbook for the test, preview, publish and sync workflow. Wraps every script under tools/ so agents know what to run when.
 ---
 
 # Moodle operations runbook
@@ -38,8 +38,8 @@ before changing anything.
 The first run brings up two Docker containers and takes a minute. After that it
 is fast.
 
-Both validators first run `tools/check-stack-version.sh` and stop if a STACK is
-older than `tools/stack-version` allows, or if the validation service is still
+Both test tools first run `tools/check-stack-version.sh` and stop if a STACK is
+older than `tools/stack-version` allows, or if the fast test service is still
 running images older than its pin. The message gives the command to fix it; ask
 the user before recreating containers.
 
@@ -61,7 +61,7 @@ it). `--moodle` copies the libraries out of the Moodle container: the exact
 STACK the questions run on, including any local patches. `--stack=DIR` tests
 another checkout, such as the clone's `master` or `dev`.
 
-It is not validation: it runs no CASText, inputs, PRTs or question tests, and
+It is not a test: it runs no CASText, inputs, PRTs or question tests, and
 no plots. It uses this machine's Maxima, which may differ from the CAS
 server's, so read the version line it prints first. Exit 1 means Maxima
 reported an error; exit 3 means Maxima is not installed here.
@@ -99,7 +99,7 @@ the API cannot render. Missing `<deployedseed>` is reported as a warning, and
 the default seeds are used. Exit 0 means no flags; exit 1 means at least one
 flag; exit 2 means the API failed to render something.
 
-## Full validation, the real gate
+## Full tests, the real gate
 
 ```bash
 tools/test-question.sh path/to/file.xml
@@ -130,7 +130,7 @@ tools/audit-test-inputs.sh path/to/file.xml
 
 Flags `<testinput>` values that are hardcoded literals inside randomised
 questions. Those silently mark students wrong on every seed except the one the
-literal happens to match, while the validator reports a pass. This is a triage
+literal happens to match, while the test tool reports a pass. This is a triage
 report, not a gate: some hits are legitimate. Check whether the referenced
 `<tans>` actually varies with the seed.
 
@@ -145,13 +145,13 @@ preview quiz. Dedupes by question name, so re-pushing after edits does not stack
 duplicate pages. New questions with page codes in their names (`_P03_`) share
 pages as the plan groups them; questions already in the quiz keep their page,
 so a question added on a later push lands on a page of its own. No Maxima or
-PRT validation happens here: that is `test-question.sh`'s job.
+PRT testing happens here: that is `test-question.sh`'s job.
 
 The script prints the preview URL when it finishes.
 
 ## Cleaning up the sandbox
 
-Every validation run re-imports the same questions, so the sandbox category
+Every test run re-imports the same questions, so the sandbox category
 fills with duplicates. Periodically:
 
 ```bash
@@ -188,7 +188,7 @@ left alone if not; the output names the fields that changed. Nothing is
 deleted: the version history stays in the bank, and a student part-way through
 an attempt finishes on the version they started with. New questions are added
 on fresh pages. It also reorders slots to match the XML sequence, regroups
-pages, deploys 5 unvalidated seeds to any STACK question whose XML has none
+pages, deploys 5 untested seeds to any STACK question whose XML has none
 (with a warning), and runs a verification pass checking slot order, lonely
 pages and orphaned descriptions.
 
@@ -300,7 +300,7 @@ and the same list is on disk:
 grep -l '\[\[todo' project/content/approved/*.xml
 ```
 
-A todo block does not stop validation, publishing or rendering, and students
+A todo block does not stop testing, publishing or rendering, and students
 never see it. STACK's bulk tester reports each one as needing attention, which
 is intended.
 
@@ -319,7 +319,7 @@ grep -c 'todo tags="bulktest' /tmp/export.xml
 ```
 
 A count above 0 means: pull the quiz back ("Pulling hand edits back out of
-Moodle"), fix each defect in the approved file, re-validate, delete the block,
+Moodle"), fix each defect in the approved file, re-test, delete the block,
 and then publish. A `bulktest-` block reports a defect, not a decision for the
 user. Never begin a kit tag with `bulktest`: the bulk tester adds nothing to a
 question that already has such a block.
@@ -405,7 +405,7 @@ Moodle's `$DB` API applies the table prefix itself, so use the brace form
 
 **Concurrency.** Two scripts hitting Moodle at once is how content gets
 corrupted. `push-live.sh` and `push-review.sh` protect themselves by staging to a
-unique container filename, but validation and pushes still contend for Maxima.
+unique container filename, but test runs and pushes still contend for Maxima.
 Run one Moodle-touching operation at a time unless you have a second stack.
 
 **Container recreation.** Restarting the containers is safe. Recreating them

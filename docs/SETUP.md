@@ -16,7 +16,7 @@ which this file does not cover.
 
 Everything below was verified on macOS (Apple Silicon) against Moodle 5.0.6.
 Version numbers move; the shape does not. There are two exceptions. STACK itself
-must be 4.13.0 or later, in Moodle and in the validator (section 8).
+must be 4.13.0 or later, in Moodle and in the fast tester (section 8).
 `tools/stack-version` holds that minimum, and `tools/check-stack-version.sh`
 checks everything against it. Moodle must be 5.0 or later: the setup tools in
 section 6, `setup-workspace.php` and `create-live-course.php`, create question
@@ -48,7 +48,7 @@ Your laptop
 │   ├── a database container
 │   ├── Maxima, installed inside the Moodle container (the computer algebra
 │   │   system that does STACK's actual mathematics)
-│   └── the validation service, two more containers (section 8)
+│   └── the fast test service, two more containers (section 8)
 └── This kit, in a folder you own (a git clone)
     ├── tools/       scripts that talk to Moodle
     ├── .claude/     the agents, procedures and skills the assistant uses
@@ -63,7 +63,7 @@ apart:
 | Name | Where | What it is for |
 |---|---|---|
 | Moodle | `localhost:8000` (from `project.conf`) | The site students use. Also runs the final test of each file (`test-question.sh`) |
-| Validation service | `localhost:3080` | A standalone STACK API with its own Maxima. Checks XML in seconds while authoring (`api-check.sh`). Students never see it, and it has no database |
+| Fast test service | `localhost:3080` | A standalone STACK API with its own Maxima. Checks XML in seconds while authoring (`api-check.sh`). Students never see it, and it has no database |
 | Sandbox question bank | inside Moodle, the "dev" course | Where `test-question.sh` imports files to test them |
 | Review quiz | inside Moodle, hidden from students | Where the reviewer previews a section before it goes live |
 | Live course | inside Moodle | What students see |
@@ -225,7 +225,7 @@ The price is speed. STACK can prebuild a Maxima image (`linux-optimised`) only
 for GCL, SBCL or CLISP, not ECL, so `platform` stays `linux`. That means every
 CAS call starts a fresh Maxima and reloads the STACK libraries. It barely shows
 on the showcase. A full section with multi-node PRTs can take an hour or more
-to validate.
+to test.
 
 **Recommended: run the CAS as a separate goemaxima server instead.** This is
 how production STACK sites run, it survives recreating the Moodle containers,
@@ -400,7 +400,7 @@ git -C project init -q
 
 ## 6. Create the courses and question banks
 
-Two behind-the-scenes courses first: a sandbox where validation imports land
+Two behind-the-scenes courses first: a sandbox where test imports land
 (it fills with duplicates by design, so it must never be anything
 student-facing) and a review course where drafts get previewed.
 
@@ -461,7 +461,7 @@ containers. The copy in your repo is the master. That is deliberate.
 
 ---
 
-## 8. Set up the fast validator (optional, recommended)
+## 8. Set up the fast tester (optional, recommended)
 
 There are two ways to check a question. The full one imports into Moodle and
 takes minutes. The fast one posts to a standalone STACK API and takes seconds.
@@ -528,7 +528,7 @@ build: the image is local and is not pulled from anywhere.
 
 A mismatch does not always fail loudly. It can pass everything and still be
 grading against different random sequences than your Moodle will.
-`tools/check-stack-version.sh` compares them for you, and both validators run it
+`tools/check-stack-version.sh` compares them for you, and both test tools run it
 before they start.
 
 Editing `tools/stackapi/.env` does not upgrade containers that are already running.
@@ -562,7 +562,7 @@ docker cp tools/quiz-admin.php <webserver-container>:/tmp/qa.php
 docker exec <webserver-container> php /tmp/qa.php create \
     --courseid=<your course id> --name="Showcase" --section=1
 
-# Validate it, then publish it
+# Test it, then publish it
 tools/test-question.sh reference/showcase.xml
 tools/push-live.sh reference/showcase.xml <the quiz id it printed>
 ```
@@ -599,7 +599,7 @@ container. You probably recreated the containers. Redo step 4.
 
 **Maxima segfaults.** You installed `maxima` instead of `maxima-sage` on ARM.
 
-**Validation is very slow the first time and fast afterwards.** That is the
+**Testing is very slow the first time and fast afterwards.** That is the
 Maxima cache warming up. Expected.
 
 **`bin/moodle-docker-compose` says it cannot find things.** The `MOODLE_DOCKER_*`

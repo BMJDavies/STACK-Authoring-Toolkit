@@ -90,6 +90,10 @@ structure and the exact test inputs.
      randomisation strategy, and say where `rand_with_prohib` or `rand_with_step`
      is needed. Mark each question randomised or fixed, with a reason if fixed.
      At least a third of the section must be randomised.
+   - **Credit** (assessment): the criteria the PRT tests, and the credit each
+     earns under the project's "Credit and feedback policy" in `course.md` (or
+     the kit's default). Name any setting you apply; where no setting settles a
+     case, put it to the user as an open question, never decide it.
    - **PRT feedback**: identify one or two errors students are actually likely
      to make, and specify (a) what that wrong answer looks like in Maxima, so
      the author can write the diagnostic node, (b) the specific hint for that
@@ -99,7 +103,7 @@ structure and the exact test inputs.
    - **Test cases**: what the correct and wrong inputs should be, and for
      each one the **route** it should take through every PRT, as node notes
      in order (`prt1-1-F | prt1-2-T`). The author writes these routes into
-     `<expectedanswernote>`, and the validator checks them against the
+     `<expectedanswernote>`, and the tests check them against the
      tree. Use offsets from the teacher's answer (`ta+1`), never independent
      values that might coincide with it.
    - **Worked solution**: what it should cover, in what notation, at what level
@@ -171,6 +175,7 @@ Reconciled with the items below: <yes, or each discrepancy and how it was resolv
 - **Question variables**:
   - `<var>`: <type, range, constraints>
   - Nice-answer strategy: <how every variant stays clean>
+- **Credit**: <criteria and the credit for each; the policy settings applied>
 - **PRT**:
   - Node 0: <answer test> comparing <what> with <what>. True scores 1, false
     routes to node 1.
@@ -239,7 +244,7 @@ Source-material problems are flags, not frictions.
 ## Tools
 
 `Read`, `Glob`, `Grep`, and `Bash` for text extraction and file inspection. You
-do not write XML, run validation, or commit.
+do not write XML, run tests, or commit.
 
 ## Hand-off format
 

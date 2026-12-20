@@ -6,6 +6,16 @@ When a release needs you to change an existing project, `docs/UPGRADING.md` says
 
 ## Unreleased
 
+- The style guide sets out STACK's three jobs, validation, assessment and
+  feedback, and where each lives. Credit is now the project's choice, recorded
+  in a new "Credit and feedback policy" section of `course.md` (asked at
+  onboarding); with none, a PRT still scores 1 or 0. A routing node that checks
+  an independent condition gives its own feedback. The planner states the credit
+  for each question, and the checklist checks credit, feedback and answer notes
+  (`docs/UPGRADING.md`).
+- "Validation" now means only STACK's validation of a student's input. Running
+  a question's tests (`test-question.sh`, `api-check.sh`) is "testing"
+  throughout the instructions; the pipeline step is "test".
 - New `question-bank` skill, with `tools/import-questions.sh` and
   `tools/export-questions.sh`: import a file into a question category named by
   course, bank and category, and export a category, a quiz or chosen questions,

@@ -15,7 +15,7 @@ questions.
    +-- section spec --->|                  |                   |
    |              plan document            |                   |
    |                    +----------------->|                   |
-   |                              validated XML                |
+   |                              tested XML                   |
    |                                       +------------------>|
    |                                                    checks, fixes,
    |                                                    publishes
@@ -26,9 +26,9 @@ Four agents, in `.claude/agents/`:
 
 - **textbook-planner** decides what to build. Reads the source, designs each question,
   writes a plan document. Writes no XML.
-- **textbook-author** builds it. Executes the plan, validates its own work, hands off
+- **textbook-author** builds it. Executes the plan, tests its own work, hands off
   only files that pass.
-- **textbook-reviewer** checks it. Re-runs validation rather than trusting the author,
+- **textbook-reviewer** checks it. Re-runs the tests rather than trusting the author,
   works the checklist, fixes small things itself, publishes.
 - **textbook-enricher** improves live content later. A separate quality pass, described
   at the bottom of this file.
@@ -47,9 +47,9 @@ that only passes on one random seed, feedback that tells the student the answer.
 
 The split exists because each agent catches a different class of that. The
 planner is forced to name the misconception before any code exists. The author
-cannot hand off anything that fails validation. The reviewer has fresh eyes and
+cannot hand off anything that fails its tests. The reviewer has fresh eyes and
 an explicit checklist. None of them is optional, and the reviewer re-running
-validation rather than believing the author is the single most valuable habit in
+the tests rather than believing the author is the single most valuable habit in
 the whole pipeline.
 
 ---
@@ -73,16 +73,16 @@ What each role needs:
 - The planner (`deepest`) decides everything downstream: which items, which
   misconception, which data, which answers. An error here, such as a
   mistranscribed data value, survives every later stage, because the author
-  builds the plan faithfully and validation only checks that the questions
+  builds the plan faithfully and the tests only check that the questions
   agree with themselves. Give it your strongest model at the highest effort.
   It runs once per section, so this is cheap.
 - The reviewer (`rigorous`) is the only stage that reads the whole file against
   the source with fresh eyes. Give it a strong model at high effort. If you can,
   make it a different model from the author's, or at least a fresh session: a
   reviewer shares the blind spots of whatever wrote the file.
-- The author (`standard`) executes a plan and iterates against the validators.
+- The author (`standard`) executes a plan and iterates against the tests.
   It makes the most calls by far, so it dominates the cost. A capable model at
-  medium or high effort is usually enough, because the validators catch its
+  medium or high effort is usually enough, because the tests catch its
   mechanical errors. They do not catch content errors, which is what the
   reviewer is for.
 - The enricher (`rigorous`) is an independent second read of live content. Use
@@ -110,7 +110,7 @@ Start small. One section, five or six questions.
 ```
 
 It asks for what it needs (source, page range, output filename, target quiz),
-then runs the three agents. Most of the time goes on validation.
+then runs the three agents. Most of the time goes on testing.
 
 You will be asked to approve the plan. Read it properly, this once. It is the
 cheapest place to catch a misunderstanding: fixing "you have misread what this
@@ -329,9 +329,9 @@ times out.
 
 ## Things that will go wrong, and what they mean
 
-**A question passes validation but marks students wrong.** Almost always a
+**A question passes its tests but marks students wrong.** Almost always a
 hardcoded test input in a randomised question: the test value matches seed 1, so
-the validator is happy, while every other seed is broken. Run
+the tests are happy, while every other seed is broken. Run
 `tools/audit-test-inputs.sh`.
 
 **A test fails with an EMPTY score rather than a wrong one.** The question never
@@ -352,7 +352,7 @@ miss.
 believing it. Agents reported as dead have frequently carried on and written
 their file successfully.
 
-**Validation seems to have hung.** It produces no output while running, so
+**Testing seems to have hung.** It produces no output while running, so
 silence is normal and can last a long time. Wait. Do not background it and poll:
 that is the most reliable way to lose a run that was about to succeed.
 
