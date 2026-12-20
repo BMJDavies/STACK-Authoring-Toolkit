@@ -273,6 +273,51 @@ escaping rules. This kit differs from STACK's minimal form as follows.
 
 ---
 
+## Three jobs: validation, assessment, feedback
+
+A STACK question does three different jobs on every response, in this order,
+in different places. Most marking defects come from doing a job in the wrong
+place, or from treating two jobs as one. STACK's own account is in
+`doc/en/Authoring/Feedback.md` ("Validation", and the outcomes of a potential
+response tree) and `doc/en/Authoring/Potential_response_trees.md`.
+
+| Job | The question it answers | Where it lives | Who decides | How it is tested |
+|---|---|---|---|---|
+| **Validation** | Is this entry an answer of the expected kind? | The input: its type, options (`forbidfloat`, `checkvars`, `forbidwords`, …) and a validator; `mustverify` and `showvalidation` | STACK's rules and the author, from the plan | A test whose input is invalid, expecting `NULL` |
+| **Assessment** (summative) | How much credit does a valid answer earn? | The PRT's scores, and the penalty | The project's credit policy (below) | Expected scores in the tests |
+| **Feedback** (formative) | What does the student need to read to improve? | The PRT's branch feedback, answer-test feedback (unless quiet), the generic feedback | The author, within the project's policy | Routes in the tests, and reading the rendered feedback |
+
+The PRT has a fourth outcome, the **answer note**: the teacher's record of the
+route, used for reporting on a cohort (STACK calls this function evaluative).
+Write notes that a teacher reading a report would understand; tests use them as
+routes too. The general feedback (worked solution) is the same for every
+student, so it is not feedback on the student's work in this sense.
+
+Rules that follow:
+
+- **Validation before assessment.** Only a valid entry reaches a PRT, and an
+  invalid one costs no penalty. So every check of form (the wrong type of
+  object, letters where numbers are meant, a float where an exact value is
+  meant, a size of matrix) belongs to validation, with a message saying what to
+  fix. A PRT that tests form marks a student wrong, with a penalty, for a slip of
+  entry, and a missing validator lets a malformed entry reach the PRT and score.
+- **Assessment and feedback are separate decisions,** even though one PRT node
+  makes both. For each criterion and each named error, decide what the student
+  reads when it fails, and, separately, what credit it earns. A node can give
+  feedback and add nothing to the score.
+- **Credit is the project's policy.** Teachers hold strong and differing views
+  on partial credit. A project records its choices (for example in a "Credit and
+  feedback policy" section of `project/course.md`); where it has none, the kit's
+  default is that a PRT scores 1 or 0, and diagnostic nodes are feedback-only.
+  Never choose a credit policy for a project: ask.
+- **Feedback must not do assessment's job by giving the answer away,** to this
+  part or a later one.
+- **In this kit, "testing" a question** (running `tools/test-question.sh` or
+  `tools/api-check.sh`) is a different thing from STACK's **validation** of an
+  input. Keep the words apart.
+
+---
+
 ## Inputs
 
 STACK's essentials file, "Choose and configure inputs", gives the general rules:
@@ -467,8 +512,11 @@ not a worked solution. For example:
 Generic "Incorrect" is not acceptable, and neither is nothing.
 
 Routing nodes are the exception. If a node's false branch continues to another
-node (`<falsenextnode>` is not -1), its false feedback must stay empty, because
-the node it routes to will supply the feedback.
+node (`<falsenextnode>` is not -1) that diagnoses the same thing, its false
+feedback stays empty, because the node it routes to will supply the feedback.
+A node that checks an independent condition (a different input, or a different
+criterion of the same answer) gives its own feedback even when it routes on:
+nowhere else can say what failed.
 
 ### General feedback must contain a worked solution
 
@@ -560,9 +608,9 @@ which tests every question needs, how to build test inputs, and how STACK
 matches the expected answer note against the full route through the PRT. This
 kit follows it, and adds the following.
 
-- **Scores are `1.0000000` or `0.0000000`.** `<expectedscore>` is the raw PRT
-  score, and in this kit a PRT scores 1 or 0, never a fraction. Write scores
-  and penalties with seven decimal places, as in `reference/showcase.xml`.
+- **Scores follow the project's credit policy** ("Three jobs" above). With no
+  policy, a PRT scores 1 or 0. `<expectedscore>` is the raw PRT score. Write
+  scores and penalties with seven decimal places, as in `reference/showcase.xml`.
 - **Full routes: the worked example.** In Showcase 3, prt1 checks the
   x-coordinate, then the y-coordinate, and both branches of the x node lead to
   the y node. "x right, y wrong" and "both wrong" both end at `prt1-2-F`; only
