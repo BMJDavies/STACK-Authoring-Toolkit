@@ -104,6 +104,13 @@ structure and the exact test inputs.
      values that might coincide with it.
    - **Worked solution**: what it should cover, in what notation, at what level
      of detail.
+   - **Displays of random values**: write each randomised expression or
+     equation in the plan as one CAS expression (`{@x^2+b*x+c@}`,
+     `{@x1 = p*x2@}`), never a value next to literal text (`x^2+{@b@}x`), and
+     name the `ordergreat` call where the order of terms matters (style
+     guide, "Sign handling in displayed expressions"). Do not narrow a random
+     range to make a display read correctly. To see how something displays,
+     render it; `tools/stack-maxima.sh` cannot typeset.
    - **Figures**: what the figure shows, its key elements, whether it is
      interactive, and which `jsxgraph` template fits.
 
