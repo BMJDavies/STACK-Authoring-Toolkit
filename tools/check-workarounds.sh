@@ -14,14 +14,14 @@
 # release, or from master if dev has no copy.
 #
 # A workaround is found by its tag: "iss<n>" for GitHub issue <n>, or the
-# change log entry's id while there is no issue (STACK's convention), or the
-# kit's older "stack-wa-<id>" and "stack-<n>". The script looks in the
-# project's approved and draft XML, the project's style guide, and the kit's
-# style guide and tools. A bare id counts only in a stack-workaround todo
+# change log entry's id while there is no issue (STACK's convention). The
+# script looks in the project's approved and draft XML, the project's style
+# guide, and the kit's style guide and tools. A bare id counts only in a stack-workaround todo
 # block's tags or alone in a /* */ comment.
 #
 # An entry is READY TO REMOVE when its version is a release number and the
-# STACK installed in this Moodle is at least that version: then restore the
+# STACK the project targets, project/sources/stack-target (made by
+# tools/update-stack-sources.sh), is at least that version: then restore the
 # plain code where it is used (stack-upstream skill).
 # Nothing is written anywhere.
 
@@ -43,15 +43,10 @@ if [ -n "${STACK_CHANGELOG:-}" ]; then
     esac
 fi
 
-# The installed STACK version, from the Moodle container (Moodle 5.1+ keeps
-# plugins under public/).
-INSTALLED=""
-MR="${MOODLE_ROOT:-/var/www/html}"
-for f in "$MR/question/type/stack/version.php" \
-         "$MR/public/question/type/stack/version.php"; do
-    INSTALLED="$(docker exec "$LIVE_CONTAINER" sed -n 's/.*plugin->version *= *\([0-9]*\).*/\1/p' "$f" 2>/dev/null || true)"
-    [ -n "$INSTALLED" ] && break
-done
+# The STACK version the project's questions target.
+TARGET=""
+TV="$PROJECT_DIR/sources/stack-target/version.php"
+[ -f "$TV" ] && TARGET="$(sed -n 's/.*plugin->version *= *\([0-9]*\).*/\1/p' "$TV")"
 
-exec python3 "$SCRIPT_DIR/check_workarounds.py" "$CHANGELOG" "${INSTALLED:-}" \
-    "$PROJECT_DIR" "$KIT_DIR" "$LIVE_CONTAINER"
+exec python3 "$SCRIPT_DIR/check_workarounds.py" "$CHANGELOG" "$TARGET" \
+    "$PROJECT_DIR" "$KIT_DIR"

@@ -91,10 +91,6 @@ stopping (the reviewer with `reviewing-checklist.md` alone): STACK calls its
 checklist optional, and the kit's own rules stand on their own. Where STACK's
 checklist and the kit's style guide or checklist disagree, the kit's wins.
 
-For the kit's maintainer: both files are on `master` from STACK 4.15.0. These
-are the only places their URLs appear; STACK's change log and its guide to
-improving STACK are fetched as the stack-upstream skill says.
-
 STACK has a guide of its own for two kinds of question: `stack_parsons.md` for
 any question with a `[[parsons]]` block, and `stack_free_text.md` for any with a
 `freetext` input. Before planning, writing, validating or reviewing such a

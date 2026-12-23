@@ -344,13 +344,15 @@ workaround, and marks it so that it can be taken out once STACK is fixed.
    entry; you commit, push and open the pull request. To have the kit read
    your clone's change log before you push it, set `STACK_CHANGELOG` in
    `project/project.conf`.
-2. **After upgrading STACK,** update the version stamp in `project/AGENTS.md`
-   and ask the assistant to run `tools/check-workarounds.sh`. It reports, for
-   each workaround in use, whether the fix is released, on `master` or `dev`
-   only, or not made, which questions use it, and whether the installed STACK
-   is new enough. For one marked READY TO REMOVE, the assistant restores the
-   plain code in those questions, re-validates, and asks you before
-   re-publishing.
+2. **After upgrading STACK,** update the version stamp in `project/AGENTS.md`,
+   run `tools/update-stack-sources.sh` to move the target release, and ask the
+   assistant to run `tools/check-workarounds.sh`. It reports, for each
+   workaround in use, whether the fix is released, on `master` or `dev` only,
+   or not made, which questions use it, and whether the STACK your questions
+   target is new enough. If your questions also run on an older Moodle, give
+   `update-stack-sources.sh --version=` that Moodle's STACK. For one marked
+   READY TO REMOVE, the assistant restores the plain code in those questions,
+   re-validates, and asks you before re-publishing.
 
 ---
 

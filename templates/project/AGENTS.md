@@ -24,7 +24,7 @@ field), used verbatim: `<author, title, edition, publisher, year>`
 
 STACK version stamp for each question's `stackversion` field:
 `<STACK version number>`. Update it whenever this Moodle's STACK is upgraded,
-and then run `tools/check-workarounds.sh`.
+and then run `tools/update-stack-sources.sh` and `tools/check-workarounds.sh`.
 
 ## Moodle
 

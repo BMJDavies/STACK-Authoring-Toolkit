@@ -127,7 +127,7 @@ The user resolves each note either in Moodle or by answering you.
   are overwritten.
 
 Then confirm none of this section's review notes remain:
-`grep -o '\[\[todo tags="[^"]*"' project/content/approved/<file>.xml | grep -vc stack-workaround`
+`grep -o '\[\[todo[^]]*' project/content/approved/<file>.xml | grep -vc stack-workaround`
 should be 0, unless the user has chosen to leave one open. Workaround blocks
 (tag `stack-workaround`) stay until STACK is fixed (stack-upstream skill).
 

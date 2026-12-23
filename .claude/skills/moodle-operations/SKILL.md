@@ -325,21 +325,20 @@ user. Never begin a kit tag with `bulktest`: the bulk tester adds nothing to a
 question that already has such a block.
 
 **Blocks tagged `stack-workaround`** mark code that avoids a STACK defect, and
-stay until STACK is fixed (stack-upstream skill). After
-every STACK upgrade, and whenever asked, run
+stay until STACK is fixed (stack-upstream skill). Whenever the project's
+target STACK changes (`tools/update-stack-sources.sh`), and whenever asked, run
 
 ```bash
 tools/check-workarounds.sh
 ```
 
-It finds every workaround tag (`iss<n>`, a change-log id, or the older
-`stack-wa-<id>` and `stack-<n>`) in the project's questions and style guide
-and in the kit, and looks each up in STACK's change log: the copy that
-`STACK_CHANGELOG` in `project/project.conf` names, or else STACK's `dev` branch
-on GitHub, then `master`. For each it reports whether the fix is released, on
-`master` or `dev` only, or not made, with the installed STACK version and
-where the tag is used. A tag with no entry needs a draft in
-`project/stack-upstream/`. An entry marked READY TO REMOVE is handed to the
+It finds every workaround tag (`iss<n>` or a change-log id) in the project's
+questions and style guide and in the kit, and looks each up in STACK's change
+log: the copy that `STACK_CHANGELOG` in `project/project.conf` names, or else
+STACK's `dev` branch on GitHub, then `master`. For each it reports whether the
+fix is released, on `master` or `dev` only, or not made, with the STACK
+version the project targets (`project/sources/stack-target`) and where the tag
+is used. A tag with no entry needs a draft in `project/stack-upstream/`. An entry marked READY TO REMOVE is handed to the
 enricher to restore the plain code; ask before re-publishing.
 
 ## Removing questions from a quiz

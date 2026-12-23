@@ -1,7 +1,7 @@
 """The report of tools/check-workarounds.sh, which gives the arguments:
 
-    check_workarounds.py <changelog sources> <installed version or ""> \
-        <project dir> <kit dir> <container name>
+    check_workarounds.py <changelog sources> <target version or ""> \
+        <project dir> <kit dir>
 
 <changelog sources> is one or more paths or URLs separated by spaces, tried in
 turn until one reads as a change log.
@@ -11,12 +11,11 @@ import glob
 import json
 import os
 import re
+import subprocess
 import sys
-import urllib.request
 
-# Tags with a recognisable form, found anywhere: iss<n> (STACK's form), and the
-# kit's older stack-wa-<id> and stack-<n>.
-TAG = re.compile(r'\b(iss[0-9]+|stack-wa-[a-z0-9]+(?:-[a-z0-9]+)*|stack-[0-9]+)\b')
+# Tags with a recognisable form, found anywhere: iss<n>.
+TAG = re.compile(r'\b(iss[0-9]+)\b')
 # Where a bare change-log id can be a tag: in a stack-workaround todo block's
 # tags, or alone in a /* ... */ comment.
 TODO_TAGS = re.compile(r'tags="([^"]*\bstack-workaround\b[^"]*)"')
@@ -24,9 +23,14 @@ COMMENT = re.compile(r'/\*\s*([a-z0-9]+(?:-[a-z0-9]+)*)\s*\*/')
 
 
 def load(source):
+    # curl, as the kit's other tools use: Python's own HTTPS fails where its
+    # certificates are not installed (python.org builds on macOS).
     if re.match(r'https?://', source):
-        with urllib.request.urlopen(source, timeout=15) as r:
-            return json.load(r)
+        r = subprocess.run(['curl', '-fsSL', '--max-time', '30', source],
+                           capture_output=True, text=True)
+        if r.returncode:
+            raise OSError(r.stderr.strip())
+        return json.loads(r.stdout)
     with open(source, encoding='utf-8') as f:
         return json.load(f)
 
@@ -43,7 +47,7 @@ def files_to_search(project, kit):
 
 
 def main():
-    sources, installed, project, kit, container = sys.argv[1:6]
+    sources, target, project, kit = sys.argv[1:5]
     changes, failures = None, []
     for source in sources.split():
         try:
@@ -60,7 +64,8 @@ def main():
     for f in failures:
         print(f'Not read: {f}')
     print(f'STACK change log: {source}')
-    print('Installed STACK version: ' + (installed or f'unknown (is {container} running?)'))
+    print('Target STACK version: ' + (target or 'unknown (no sources/stack-target in the project; '
+                                         'run tools/update-stack-sources.sh)'))
     print()
     by_id = {c['id']: c for c in changes}
     by_issue = {}
@@ -90,10 +95,8 @@ def main():
     # entry id -> (entry, {file: count}); tags with no entry kept apart.
     found, unknown = {}, {}
     for tag, where in sorted(uses.items()):
-        if tag.startswith('stack-wa-'):
-            entries = [by_id[tag[9:]]] if tag[9:] in by_id else []
-        elif tag.startswith('iss') or tag.startswith('stack-'):
-            entries = by_issue.get(int(re.sub(r'\D', '', tag)), [])
+        if TAG.fullmatch(tag):
+            entries = by_issue.get(int(tag[3:]), [])
         else:
             entries = [by_id[tag]]
         if not entries:
@@ -125,7 +128,7 @@ def main():
         print('   Used in:')
         for f, n in sorted(where.items()):
             print(f'     {f} ({n} mentions)')
-        if v.isdigit() and installed.isdigit() and int(installed) >= int(v):
+        if v.isdigit() and target.isdigit() and int(target) >= int(v):
             print('   READY TO REMOVE: restore the plain code where it is used.')
             ready += 1
         print()
