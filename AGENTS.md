@@ -172,6 +172,9 @@ author, which is the single habit that catches the most defects.
 - Each role reports the frictions it met with the kit or STACK, usually none.
   At the end of the run, raise them with the user and offer to discuss them or
   draft an issue or pull request (`docs/WORKFLOW.md`, "Frictions").
+- Each role also lists its upstream suggestions for STACK, drafted in
+  `project/stack-upstream/`; raise them at the end of the run too
+  (stack-upstream skill).
 
 ## Procedures
 
@@ -193,6 +196,10 @@ the question itself, as well as into their report: a STACK
 question description (`kit-enrich` for the enricher). The format rules are in
 `style-guide.md`, "Notes for the human: `[[todo]]` blocks"; the user's side is
 in `docs/WORKFLOW.md`, "Your to-do list in Moodle".
+
+Code that avoids a defect in STACK is a workaround, marked with a
+`stack-workaround` todo block that stays until STACK is fixed (stack-upstream
+skill).
 
 When the user answers in the conversation, change the XML, delete the block,
 re-validate and re-publish. When the user has edited in Moodle, pull their edits

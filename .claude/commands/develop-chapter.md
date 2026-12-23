@@ -147,6 +147,9 @@ Print the quiz URL. Record the section as complete.
   hand-offs and reports, merging repeats and dropping any that name no
   concrete cost. The feedback document records the author's and reviewer's,
   so those survive compaction.
+- **Collect upstream suggestions:** note the "Upstream suggestions" entries
+  from this section's hand-offs and reports. Each has its draft in
+  `project/stack-upstream/`, so they survive compaction too.
 - **Carry feedback forward:** read the feedback document the reviewer just
   wrote, and include its "lessons for next section" items in the next author
   spawn.
@@ -168,9 +171,15 @@ Sections produced:
 For your review:
 1. <items needing a decision or a spot check>
 
-Notes left in the questions: <N>, on STACK's todo page
+Notes left in the questions: <N> (review notes, not counting stack-workaround
+blocks), on STACK's todo page
 <moodle>/question/type/stack/adminui/todo.php, one tag per section
 (<section-ids>); tag kit-review lists them all.
+
+STACK workarounds used: <tags, with the number of questions each>
+(tag stack-workaround; these stay until STACK is fixed), or "none".
+
+Upstream suggestions: <files in project/stack-upstream/, one line each>, or "none".
 
 Feedback docs written:
 - project/feedback/<section-id>.md
@@ -181,6 +190,11 @@ user, briefly: what came up with the kit or STACK, and which look worth an
 issue or a small pull request. Ask whether they want to talk any through or
 have one drafted. If there were none, say so in a line. This is a nudge, not a
 task: do not pad the list, and do not file anything.
+
+Then go through the upstream suggestions: what each needs from the user (add
+the change-log entry to STACK, raise the issue), and offer to prepare a branch
+in their STACK clone for any they want to fix (stack-upstream skill). Unlike
+frictions, these were looked for. Never post to GitHub.
 
 Every "for your review" item that belongs to a single question also has a todo
 block in that question (style guide, "Notes for the human: `[[todo]]` blocks").
