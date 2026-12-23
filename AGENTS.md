@@ -210,6 +210,11 @@ question description (`kit-enrich` for the enricher). The format rules are in
 `style-guide.md`, "Notes for the human: `[[todo]]` blocks"; the user's side is
 in `docs/WORKFLOW.md`, "Your to-do list in Moodle".
 
+Code that avoids a defect in STACK is a workaround, marked with a
+`stack-workaround` todo block that stays until STACK is fixed (stack-upstream
+skill). It is not a note for the user: leave it out when counting or listing
+those, and report the tags in use separately.
+
 When the user answers in the conversation, change the XML, delete the block,
 re-validate and re-publish as the pipeline's publish step does. When the user
 has edited in Moodle, pull their edits back into the approved file before any
@@ -233,7 +238,11 @@ never post, push or open anything yourself.
 - The kit itself (its instructions, tools, templates, reference questions):
   `CONTRIBUTING.md` says how. Keep a proposed change generic and focused.
 - A problem in STACK itself (an answer test, input, API or documentation)
-  belongs to `github.com/maths/moodle-qtype_stack`, not here.
+  belongs to `github.com/maths/moodle-qtype_stack`, not here. Each role looks
+  for these, unlike frictions, and drafts them in `project/stack-upstream/`
+  (stack-upstream skill). List the run's drafts with what each needs from the
+  user: its change-log entry added to STACK, its issue raised. Offer to
+  prepare a branch in the user's STACK clone.
 - To tell which: if the question's behaviour is wrong, it is STACK's. If an
   instruction or tool of the kit misled you, it is the kit's.
 

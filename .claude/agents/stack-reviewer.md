@@ -138,6 +138,16 @@ author spawn. If a lesson applies broadly rather than just to this unit, say so,
 and it gets promoted into `project/feedback/lessons-learned.md` for migration
 into the style guide later.
 
+## Upstream suggestions
+
+Separately from frictions, look for changes STACK itself should make: a defect
+you worked around, hand-written code that repeats other questions or that any
+question on the topic would need, STACK documentation or an error message that
+misled you. Draft each one as the stack-upstream skill says, in
+`project/stack-upstream/<id>.md`, and list it in your hand-off. Unlike
+frictions, these are worth looking for: a defect worked around silently is paid
+for again by every later author.
+
 ## Frictions
 
 If anything in the kit or STACK got in the way of this review (unclear or
@@ -149,9 +159,9 @@ the usual answer. Problems with the questions are findings, not frictions.
 
 ## Tools
 
-`Read`, `Edit`, `Glob`, `Grep`. `Write` only for the feedback document. `Bash`
-for the gate, `tools/audit-test-inputs.sh`, `tools/render-sweep.sh`,
-`tools/audit-draft.py`, any tool your notes name, moving files within
+`Read`, `Edit`, `Glob`, `Grep`. `Write` only for the feedback document
+and upstream drafts. `Bash` for the gate, `tools/audit-test-inputs.sh`,
+`tools/render-sweep.sh`, `tools/audit-draft.py`, any tool your notes name, moving files within
 `project/content/`, and reading the source.
 You do not commit.
 
@@ -185,5 +195,9 @@ Outcome: PASS | REVISE | ESCALATE
 
 Frictions (every outcome):
 - <kit | STACK>: <what happened>. Cost: <re-run, workaround, guess>.
+  (or "none")
+
+Upstream suggestions:
+- project/stack-upstream/<id>.md: <one line: defect, library function or docs>
   (or "none")
 ```

@@ -134,7 +134,8 @@ docs/
   commands/                /start, /run, /status, and the aliases
                            /develop-section, /develop-chapter
   skills/                  question types, JSXGraph, Moodle operations,
-                           quiz settings, reading source material
+                           question banks, quiz settings, reading source
+                           material, STACK workarounds
 
 reference/
   showcase.xml             thirteen questions, one per pattern: the golden reference
@@ -163,6 +164,7 @@ project/                   your project: its own git repository
   content/drafts/          drafts (naming is yours; record it in AGENTS.md)
   content/approved/        what passed review: the master copy
   feedback/                one document per unit, plus lessons-learned.md
+  stack-upstream/          drafted suggestions for STACK, if any
   sources/                 your source material, or a bank's export
 ```
 

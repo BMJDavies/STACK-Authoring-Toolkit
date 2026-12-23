@@ -28,3 +28,29 @@ load_project_conf() {
     # shellcheck source=/dev/null
     source "$PROJECT_DIR/project.conf"
 }
+
+# kit_php <container> <script.php> [args...]
+# Run one of the kit's PHP scripts (in tools/) inside a Moodle container, with
+# the shared library tools/lib/qbank.php beside it as <script>_lib.php, and
+# remove both afterwards. Returns the script's exit status. Copy any files the
+# script reads or writes in and out yourself (kit_container_tmp gives a path).
+kit_php() {
+    local container="$1" script="$2"; shift 2
+    local stem="/tmp/kit_$$_${RANDOM}_${script%.php}"
+    docker cp "$KIT_DIR/tools/$script" "$container:$stem.php" >/dev/null
+    docker cp "$KIT_DIR/tools/lib/qbank.php" "$container:${stem}_lib.php" >/dev/null
+    local rc=0
+    docker exec "$container" php "$stem.php" "$@" || rc=$?
+    docker exec "$container" rm -f "$stem.php" "${stem}_lib.php" >/dev/null 2>&1 || true
+    return "$rc"
+}
+
+# kit_container_tmp <container> [suffix]: a new empty temporary file or (with
+# suffix "/") directory inside the container; prints its path.
+kit_container_tmp() {
+    if [ "${2:-}" = "/" ]; then
+        docker exec "$1" mktemp -d /tmp/kit_XXXXXX
+    else
+        docker exec "$1" mktemp "/tmp/kit_XXXXXX${2:-}"
+    fi
+}

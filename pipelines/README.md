@@ -102,6 +102,7 @@ folder: input, spec, draft, approved, then delivered or handed over.
 | Drafts | `content/drafts/` |
 | Approved files, the master copy | `content/approved/` |
 | Reviews and reports | `feedback/`, named from the unit id |
+| Drafted suggestions for STACK | `stack-upstream/`, named by change-log id |
 
 A pipeline may add a subfolder (`bank-improve` keeps a bank's questions in
 `<bank>/` in each), never a folder of its own beside these. A pipeline that

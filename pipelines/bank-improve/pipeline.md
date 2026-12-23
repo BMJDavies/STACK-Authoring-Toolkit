@@ -118,9 +118,8 @@ starting"` (never `--clear`). The bank comes in one of three ways:
   the one to export with the user, and export it with its subcategories.
   Reading the bank writes nothing to Moodle.
 
-      docker cp tools/question-bank.php <container>:/tmp/question-bank.php
-      docker exec <container> php /tmp/question-bank.php list --courseid=<n>
-      docker exec <container> php /tmp/question-bank.php export <categoryid> /tmp/bank.xml
+      tools/moodle-php.sh question-bank.php list --courseid=<n>
+      tools/moodle-php.sh question-bank.php export <categoryid> /tmp/bank.xml
       docker cp <container>:/tmp/bank.xml project/sources/<bank>/export.xml
 
 - **A site the kit cannot reach:** ask the user to export it. In the course,
@@ -265,7 +264,7 @@ Coordinator. In: the two reports, `baseline.tsv`. Out: a report to the user.
 
 For each question, before and after: tests, PRT nodes, empty false branches,
 and the grading defects found. Then the `[[todo]]` blocks left, anything left
-alone, and the frictions from the reports. Log `complete`.
+alone, and the frictions and upstream suggestions from the reports. Log `complete`.
 
 ### 10. Go-ahead [user] (user-review: per-unit)
 Coordinator. In: the report. Out: the user's go-ahead.
@@ -313,9 +312,8 @@ Tool `tools/question-bank.php import`. In: the merged file. Out: a new
 category holding the improved bank. Writes to Moodle: ask first, naming the
 category it creates.
 
-    docker cp tools/question-bank.php <container>:/tmp/question-bank.php
     docker cp project/content/approved/<bank>.xml <container>:/tmp/bank-improved.xml
-    docker exec <container> php /tmp/question-bank.php import /tmp/bank-improved.xml --categoryid=<a category in the same bank>
+    tools/moodle-php.sh question-bank.php import /tmp/bank-improved.xml --categoryid=<a category in the same bank>
 
 The categories are created in the bank that holds `--categoryid`, whether
 the file says `$course$/` or `$module$/`. A Moodle whose STACK is older than
@@ -330,10 +328,8 @@ import on their site.
 Tool `tools/question-bank.php update`. In: the merged file. Out: a new
 version of each improved question. Writes to Moodle: dry run first.
 
-    docker cp tools/question-bank.php <container>:/tmp/question-bank.php
-    docker cp tools/lib/publish.php <container>:/tmp/question-bank_lib.php
     docker cp project/content/approved/<bank>.xml <container>:/tmp/bank-improved.xml
-    docker exec <container> php /tmp/question-bank.php update /tmp/bank-improved.xml --categoryid=<the exported category> --dry-run
+    tools/moodle-php.sh question-bank.php update /tmp/bank-improved.xml --categoryid=<the exported category> --dry-run
 
 It matches each question by its category and name (its idnumber, if it has
 one) under `--categoryid`. Show the user the dry run's lines: new versions

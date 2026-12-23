@@ -9,6 +9,17 @@ Every operation runs inside the Moodle Docker container. Container names, ids
 and URLs all come from `project/project.conf`. The shell wrappers read that file
 for you: do not hardcode an id into a command.
 
+To import into, or export from, a question category by name, with no quiz
+(round trips through Moodle, files from outside the project), see the
+`question-bank` skill. Scripts with no wrapper of their own run with
+`tools/moodle-php.sh <script.php> [args]`, which puts the shared library
+`tools/lib/qbank.php` beside them.
+
+Every tool that imports checks first that its category exists and belongs to
+the context it is paired with, and stops otherwise. Ids are machine-local: a
+`project.conf` copied from another machine fails here rather than leaving
+questions in a category nobody can see.
+
 ## Fast check, during authoring
 
 ```bash
@@ -246,11 +257,12 @@ Read every line: a lone `-(2*x)`, a `+-`, a coefficient 1, reversed term order.
 If someone edits a question in the Moodle UI, the repo is now stale:
 
 ```bash
-docker cp tools/sync-from-moodle.php <container>:/tmp/sync.php
-docker exec <container> php /tmp/sync.php <quizid> /tmp/export.xml
-docker cp <container>:/tmp/export.xml project/content/approved/<filename>.xml
+tools/export-questions.sh --quiz=<quizid> -o project/content/approved/<filename>.xml
 git diff project/content/approved/<filename>.xml
 ```
+
+The export is the latest version of each question in the quiz, in slot order,
+in Moodle's own format (the `question-bank` skill, "What an export changes").
 
 Use this only to reconcile hand edits. Read the diff before accepting it.
 
@@ -266,7 +278,12 @@ tools/extract-question.py project/content/approved/<file>.xml "<question name>" 
 ```
 
 The question is copied unchanged from the master copy, so no Moodle access is
-needed. To export a question as it now stands in Moodle, sync first (above).
+needed. To export questions as they now stand in Moodle, one file each:
+
+```bash
+tools/export-questions.sh --quiz=<quizid> --split <dir>
+tools/export-questions.sh --ids=<questionid>,<questionid> --split <dir>
+```
 
 ## Questions with `[[todo]]` blocks
 
@@ -296,9 +313,8 @@ repo is stale and nobody has made an edit to report. If the user has run it,
 or might have, check before any push:
 
 ```bash
-docker cp tools/sync-from-moodle.php <container>:/tmp/sync.php
-docker exec <container> php /tmp/sync.php <quizid> /tmp/export.xml
-docker exec <container> grep -c 'todo tags="bulktest' /tmp/export.xml
+tools/export-questions.sh --quiz=<quizid> -o /tmp/export.xml
+grep -c 'todo tags="bulktest' /tmp/export.xml
 ```
 
 A count above 0 means: pull the quiz back ("Pulling hand edits back out of
@@ -306,6 +322,23 @@ Moodle"), fix each defect in the approved file, re-validate, delete the block,
 and then publish. A `bulktest-` block reports a defect, not a decision for the
 user. Never begin a kit tag with `bulktest`: the bulk tester adds nothing to a
 question that already has such a block.
+
+**Blocks tagged `stack-workaround`** mark code that avoids a STACK defect, and
+stay until STACK is fixed (stack-upstream skill). Whenever the project's
+target STACK changes (`tools/update-stack-sources.sh`), and whenever asked, run
+
+```bash
+tools/check-workarounds.sh
+```
+
+It finds every workaround tag (`iss<n>` or a change-log id) in the project's
+questions and style guide and in the kit, and looks each up in STACK's change
+log: the copy that `STACK_CHANGELOG` in `project/project.conf` names, or else
+STACK's `dev` branch on GitHub, then `master`. For each it reports whether the
+fix is released, on `master` or `dev` only, or not made, with the STACK
+version the project targets (`project/sources/stack-target`) and where the tag
+is used. A tag with no entry needs a draft in `project/stack-upstream/`. An entry marked READY TO REMOVE is handed to the
+enricher to restore the plain code; ask before re-publishing.
 
 ## Removing questions from a quiz
 

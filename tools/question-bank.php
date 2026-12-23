@@ -35,18 +35,16 @@
  * match), hidden or of a different type: reported and skipped. With
  * --create-missing, a question not found in an existing category is imported
  * there as new. --dry-run reports what would happen and writes nothing.
- * Needs tools/lib/publish.php beside this script as question-bank_lib.php.
  *
  * Direction is explicit; this never deletes anything. Ask the user before
  * running import or update: they write to Moodle.
  *
- * Usage (from the kit's root folder):
- *   docker cp tools/question-bank.php <container>:/tmp/question-bank.php
- *   docker exec <container> php /tmp/question-bank.php list --courseid=2
- *   docker exec <container> php /tmp/question-bank.php export 14 /tmp/bank.xml
+ * Usage (from the kit's root folder; files are paths inside the container):
+ *   tools/moodle-php.sh question-bank.php list --courseid=2
+ *   tools/moodle-php.sh question-bank.php export 14 /tmp/bank.xml
  *   docker cp <container>:/tmp/bank.xml project/sources/<bank>/export.xml
- *   docker cp tools/lib/publish.php <container>:/tmp/question-bank_lib.php
- *   docker exec <container> php /tmp/question-bank.php update /tmp/improved.xml --categoryid=14 --dry-run
+ *   docker cp improved.xml <container>:/tmp/improved.xml
+ *   tools/moodle-php.sh question-bank.php update /tmp/improved.xml --categoryid=14 --dry-run
  */
 
 define('CLI_SCRIPT', true);
@@ -136,7 +134,7 @@ if ($command === 'export') {
     }
     $context = context::instance_by_id($category->contextid);
 
-    // Unlike sync-from-moodle.php, set the category and no questions: the
+    // Unlike export-questions.php, set the category and no questions: the
     // exporter then takes every question in it and its subcategories.
     $format = new qformat_xml();
     $format->setContexts([$context]);

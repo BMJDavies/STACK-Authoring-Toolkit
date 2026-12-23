@@ -23,7 +23,7 @@ require_once($CFG->dirroot . '/question/format/xml/format.php');
 require_once($CFG->dirroot . '/mod/quiz/locallib.php');
 require_once($CFG->dirroot . '/mod/quiz/lib.php');
 require_once($CFG->libdir . '/questionlib.php');
-// tools/lib/publish.php, copied beside this script by push-live.sh.
+// tools/lib/qbank.php, copied beside this script by kit_php (tools/lib/project.sh).
 require(preg_replace('/\.php$/', '_lib.php', __FILE__));
 
 // --- Target question bank (supplied by the wrapper from project/project.conf) ---
@@ -55,6 +55,7 @@ if (!file_exists($xmlpath)) {
 }
 
 kit_require_importasversion();
+kit_check_category($categoryid, $contextid);
 
 $admin = get_admin();
 \core\session\manager::set_user($admin);

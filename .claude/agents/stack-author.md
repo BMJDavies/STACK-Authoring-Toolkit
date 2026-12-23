@@ -84,6 +84,11 @@ Log at these points:
 6. **Write the XML**, following the item-by-item specs, in their order. Use the
    question names from the spec. For any figure, use the `jsxgraph` skill;
    JSXGraph board ids must be unique across the file: `<unit-id>-q<N>-board`.
+   Mark every workaround for a STACK defect with its todo block and its
+   `/* <tag> */` code comments (stack-upstream skill). Use only workarounds
+   whose defect has an entry in STACK's change log, or a drafted one in
+   `project/stack-upstream/`. If you find a new defect, escalate with a draft
+   rather than inventing a workaround silently.
 7. **Record provenance.** Fill each STACK question's `<questiondescription>`
    from the item's Provenance line, using the exact wording in the style guide
    ("Record where each question comes from") and the citation string in
@@ -140,6 +145,16 @@ even when it worked. Report only what happened; do not hunt for faults or
 suggest general improvements. "None" is the usual answer. Source-material and
 Moodle setup problems are flags, not frictions.
 
+## Upstream suggestions
+
+Separately from frictions, look for changes STACK itself should make: a defect
+you worked around, hand-written code that repeats other questions or that any
+question on the topic would need, STACK documentation or an error message that
+misled you. Draft each one as the stack-upstream skill says, in
+`project/stack-upstream/<id>.md`, and list it in your hand-off. Unlike
+frictions, these are worth looking for: a defect worked around silently is paid
+for again by every later author.
+
 ## Escalate rather than guess
 
 - Spec items that will not work as specified, with a specific explanation
@@ -176,5 +191,9 @@ Flags for reviewer:
 
 Frictions:
 - <kit | STACK>: <what happened>. Cost: <re-run, workaround, guess>.
+  (or "none")
+
+Upstream suggestions:
+- project/stack-upstream/<id>.md: <one line: defect, library function or docs>
   (or "none")
 ```

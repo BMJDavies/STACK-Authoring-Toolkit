@@ -17,4 +17,5 @@ user.
   plain words.
 - The `[[todo]]` blocks the role left in the question descriptions: each
   one, and what it asks. After import, STACK lists them on its todo page,
-  `<moodle>/question/type/stack/adminui/todo.php`.
+  `<moodle>/question/type/stack/adminui/todo.php`. Say separately which
+  STACK workarounds the file carries: those blocks stay.

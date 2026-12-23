@@ -28,7 +28,7 @@ specifying exactly what the author should build: one question spec per item,
 in the format of `reference/spec-format.md`, with question types, XML
 structure, variable schemes, test-case strategy and editorial decisions.
 
-The plan is your only output. You do not write XML.
+The plan, and any upstream drafts, are your only output. You do not write XML.
 
 Plan quality determines everything downstream. A plan that says "use an
 algebraic input" produces a question nobody can review, because there is nothing
@@ -97,6 +97,13 @@ structure and the exact test inputs.
      values that might coincide with it.
    - **Worked solution**: what it should cover, in what notation, at what level
      of detail.
+   - **Displays of random values**: write each randomised expression or
+     equation in the plan as one CAS expression (`{@x^2+b*x+c@}`,
+     `{@x1 = p*x2@}`), never a value next to literal text (`x^2+{@b@}x`), and
+     name the `ordergreat` call where the order of terms matters (style
+     guide, "Sign handling in displayed expressions"). Do not narrow a random
+     range to make a display read correctly. To see how something displays,
+     render it; `tools/stack-maxima.sh` cannot typeset.
    - **Figures**: what the figure shows, its key elements, whether it is
      interactive, and which `jsxgraph` template fits.
 
@@ -114,6 +121,14 @@ structure and the exact test inputs.
 7. **Flag anything unadaptable.** If an item genuinely cannot become a STACK
    question, explain why and suggest an alternative. Never silently skip
    anything.
+
+   **Workarounds for STACK defects.** Where an item needs code that avoids a
+   defect in STACK, use the defect's entry in STACK's change log
+   (stack-upstream skill) and name its tag in the item: `iss<n>`, or the
+   entry's id while there is no issue. For a defect with no entry, draft an
+   upstream suggestion with the entry in `project/stack-upstream/<id>.md`, and
+   list it under "Editorial flags" for the user to add to STACK and raise
+   (stack-upstream skill).
 
 8. **Write the plan** to the path your dispatch names.
 
@@ -145,6 +160,9 @@ Reconciled with the items below: <yes, or each discrepancy and how it was resolv
 ## Editorial flags
 - <numbered list of items needing a human decision, with context>
 
+## STACK workarounds
+- <tag>: <items that use it>; new defects drafted in project/stack-upstream/ (or "none")
+
 ## Summary
 - Total items: <N>
 - STACK questions: <N>, broken down by type
@@ -170,6 +188,16 @@ workaround counts even when it worked. Report only what happened; do not hunt
 for faults or suggest general improvements. "None" is the usual answer.
 Source-material problems are flags, not frictions.
 
+## Upstream suggestions
+
+Separately from frictions, look for changes STACK itself should make: a defect
+you worked around, hand-written code that repeats other questions or that any
+question on the topic would need, STACK documentation or an error message that
+misled you. Draft each one as the stack-upstream skill says, in
+`project/stack-upstream/<id>.md`, and list it in your hand-off. Unlike
+frictions, these are worth looking for: a defect worked around silently is paid
+for again by every later author.
+
 ## Tools
 
 `Read`, `Glob`, `Grep`, and `Bash` for text extraction and file inspection. You
@@ -190,5 +218,9 @@ Flags:
 
 Frictions:
 - <kit | STACK>: <what happened>. Cost: <re-run, workaround, guess>.
+  (or "none")
+
+Upstream suggestions:
+- project/stack-upstream/<id>.md: <one line: defect, library function or docs>
   (or "none")
 ```

@@ -34,6 +34,7 @@ Run every tool from the kit's root folder.
 |---|---|---|---|
 | `stack-guide.sh` | Prints one of STACK's guidance files verbatim: from the clone, then a saved copy, then GitHub | `essentials`, `review`, or a file name such as `stack_parsons.md` | the file on stdout, its source on stderr; saves a GitHub copy in the project's `sources/stack-guidance/` |
 | `update-stack-sources.sh` | Clones STACK (about 0.5 GB) and keeps a worktree at the release the project targets | `--version=<n>` or `--ref=<tag>`; with neither, reads the version from the Moodle in `project.conf`. `--no-fetch` | `sources/moodle-qtype_stack` and `sources/stack-target` in the project folder |
+| `check-workarounds.sh` | Reports each STACK workaround in the project's questions and the kit, and whether STACK has fixed it (`stack-upstream` skill) | none; `STACK_CHANGELOG` in `project.conf` for a local change log | a report; exit 2 if the change log cannot be read |
 
 ## api
 
@@ -73,9 +74,10 @@ run after an import: STACK's question tests, or its bulk tester.
 
 All need Docker, a running Moodle with STACK, and `project/project.conf`. The
 `.sh` wrappers read the ids from it. The `.php` scripts run inside the
-container (`docker cp`, then `docker exec ... php`) and take ids as arguments.
+container (`tools/moodle-php.sh <script.php> ...`) and take ids as arguments;
+copy any file they read or write with `docker cp`.
 `validate-questions.php`, `push-to-live.php`, `push-to-review.php`,
-`render-check.php` and `show-ta.php` are the in-container halves of the
+`import-questions.php`, `export-questions.php`, `render-check.php` and `show-ta.php` are the in-container halves of the
 `.sh` wrappers, not called directly.
 
 ### Validation and preview
@@ -98,17 +100,19 @@ For a pipeline that publishes into a course's quizzes.
 | `push-live.sh` | Publishes: imports into a live course's bank and quiz, as new versions where the question exists | XML file, quiz id, `[--course=<key>]` | questions in the quiz; counts of new, unchanged and added, and the quiz URL |
 | `create-live-course.php` | Creates a course to publish into, with a question bank | `--key --shortname [--fullname --visible]` | the `COURSES` entry for `project.conf` |
 | `quiz-admin.php` | Creates, changes or shows a quiz with the kit's defaults (`quiz-settings` skill) | `create`, `update` or `show`, with `--key=value` settings | the quiz; its settings |
-| `sync-from-moodle.php` | Exports every question in a quiz, for pulling hand edits back to disk | quiz id, output path in the container | one XML file |
 | `remove-from-quiz.php` | Removes questions from a quiz by name | quiz id, SQL `LIKE` pattern, `[--dry-run]` | the slots removed or matched |
 | `add-resource.php` | Adds a file, such as a PDF, to a course section | `--courseid --section --name --filepath --filename` | a resource in the course |
 
 ### Delivery: Moodle question banks
 
-For a pipeline that delivers into a question bank, with no quiz.
+For a pipeline that delivers into a question bank, with no quiz, and for
+pulling questions back to disk.
 
 | Tool | Does | Inputs | Outputs |
 |---|---|---|---|
-| `question-bank.php` | Lists question categories; exports a category and its subcategories; imports a file into new categories named in it (a copy of a bank); updates a category in place, as new versions of the questions it matches | `list [--courseid]`, `export <categoryid> <out>`, `import <file> --categoryid`, or `update <file> --categoryid [--dry-run] [--create-missing]` (import and update write to Moodle; update needs `lib/publish.php` beside it as `question-bank_lib.php`) | the list; one XML file with category entries; the new questions; a line per question: new version, unchanged, not found, ambiguous or skipped |
+| `import-questions.sh` | Imports a file into one category, as new versions of the questions already there by name (`question-bank` skill) | XML file, `--course [--bank --category]` or `--categoryid`, `[--create --new]` | each question's id; a link to the category |
+| `export-questions.sh` | Exports a category (no subcategories), a quiz or chosen questions, such as hand edits | the category as above, `--quiz=<id>` or `--ids=<id>,...`; `-o <file>` or `--split <dir>` | one XML file, or one per question |
+| `question-bank.php` | Lists question categories; exports a category and its subcategories; imports a file into new categories named in it (a copy of a bank); updates a category in place, as new versions of the questions it matches | `list [--courseid]`, `export <categoryid> <out>`, `import <file> --categoryid`, or `update <file> --categoryid [--dry-run] [--create-missing]` (import and update write to Moodle) | the list; one XML file with category entries; the new questions; a line per question: new version, unchanged, not found, ambiguous or skipped |
 
 ## plumbing
 
@@ -116,11 +120,12 @@ For a pipeline that delivers into a question bank, with no quiz.
 |---|---|---|---|
 | `log.sh` | Appends a timestamped line to the project's `content/progress.log` | `[--clear] <message>` | the log line; with no project folder, prints it and writes nothing |
 | `run-role.sh` | Runs one role as its own non-interactive process, for an assistant without subagents. Composes the role as a pipeline step does: its core, then the pipeline's notes for it | `[--pipeline <name>] <role> <input...>`, `--dry-run`, or `--check`; settings in `extensions/harness.md` | the role's hand-off report; the core and notes used, on stderr |
+| `moodle-php.sh` | Runs one of the `.php` scripts inside the Moodle container, with `lib/qbank.php` beside it | `[--container=<name>] <script.php> [args]` | the script's |
 | `check-stack-version.sh` | Checks the validator and each Moodle against the minimum STACK in `stack-version`, and that they agree | none, `--validator` or `--moodle <container>` | ok, warn and FAIL lines; exit 1 on a FAIL |
 | `migrate-to-project-folder.sh` | Moves a project from the pre-October 2026 layout into `project/` (`docs/UPGRADING.md`) | `[--dry-run --checkout --no-update --no-commit --backup-dir]` | `project/` as its own repository, and a backup archive |
 
 Also here: `stack-version` (the minimum STACK, read by `check-stack-version.sh`),
-`lib/` (shared code for the shell and publishing tools) and `stackapi/` (the
+`lib/` (shared code for the shell and Moodle tools) and `stackapi/` (the
 API's compose file, configuration and Python checkers).
 
 ## Roles
@@ -146,4 +151,8 @@ Each in `.claude/skills/<name>/SKILL.md`, read when a task fits.
   work order.
 - `moodle-operations`: the runbook for validating, previewing, publishing and
   syncing with Moodle.
+- `question-bank`: importing into and exporting from question categories, with
+  no quiz.
+- `stack-upstream`: marking workarounds for STACK defects, and drafting
+  suggestions for STACK.
 - `quiz-settings`: delivery into Moodle quizzes, and the default settings.

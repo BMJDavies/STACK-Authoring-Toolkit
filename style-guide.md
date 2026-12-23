@@ -156,6 +156,17 @@ Approved files may carry open blocks. They do not affect students, and the
 question can be published while the user decides. List them with
 `grep -l '\[\[todo' project/content/approved/*.xml`.
 
+### Workarounds for STACK defects
+
+Code that avoids a defect, or a missing feature, in STACK is a workaround.
+Use one only when the defect has an entry in STACK's change log, or a drafted
+one in `project/stack-upstream/`. Mark it as STACK's essentials file says: a
+`stack-workaround` todo block naming what to restore, and a `/* <tag> */`
+comment at each line of the code. These blocks are not review notes; they
+stay until STACK is fixed. Every role also suggests changes STACK itself
+should make: a defect worked around, code repeated between questions, or
+documentation that misled. The details are in the stack-upstream skill.
+
 ---
 
 ## Content formatting
@@ -210,6 +221,22 @@ When displaying randomised expressions:
   this prints "0 v₁", "1 e₁" or "(−1) v₂". Interpolate the product instead,
   `{@k*x@}` or `{@b1*v1+b2*v2@}`, with the symbol added to `ordergreat` so the
   terms stay in order, or name the scalar in the prose ("where \(k = {@k@}\)").
+- **Fix the display, not the randomisation.** Do not restrict a coefficient
+  to positive values, or keep it away from 1, only so that a literal `+` or
+  `-` before it reads correctly: write the whole expression in the CAS
+  instead, and `ordergreat` keeps the order (STACK's essentials file, "Order
+  of terms").
+- **Turning simplification off does not fix this.** With `simp:false` a sum
+  keeps the order written, but a coefficient 1 or 0 prints as \(1x\) or
+  \(0x\). Use `simp:false` to show working (essentials, "Showing expressions
+  unsimplified"), and read its warnings there: inside `{@...@}`,
+  `ev(..., simp)` simplifies the whole expression, and `is(1+1=2)` is
+  `false`.
+- **Look at the rendered result.** `tools/stack-maxima.sh` runs no CASText,
+  so it cannot show a display. `tools/render-sweep.sh` renders every seed and
+  flags these faults; before a file exists, a planner can render a scratch
+  question through the validation service's `/render` route (STACK's
+  `agents/stack_api.md`).
 - **`\\` before `{@...@}`, and the braces of `{@ex@}`:** STACK's essentials
   file, "Write the text fields in CASText". Neither `test-question.sh` nor
   `render-check` catches a lost backslash, so only rendering the seeds and
@@ -594,8 +621,10 @@ form-blind and what a form test sees. This kit's recipes:
 Include a qtest that submits the unexpanded bracket and expects score 0.
 
 Write the teacher's answer for a form node so that question-level
-simplification leaves it in the required form, or set `questionsimplify` 0 and
-wrap every `rand` call, list index and computed value in `ev(..., simp)`.
+simplification leaves it in the required form, or compute it after a
+`simp:false` line at the end of the question variables (essentials, "Showing
+expressions unsimplified"). Avoid setting `questionsimplify` 0: then every
+`rand` call, list index and computed value needs `ev(..., simp)`.
 
 Form guards should test an inequality on structure, not an equality. A guard
 like `degree(denom) == 1` silently rejects legitimate equivalent forms at the

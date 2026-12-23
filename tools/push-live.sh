@@ -63,18 +63,9 @@ if [ ! -f "$XML" ]; then
 fi
 
 # Unique container paths (mktemp reserves the name atomically inside the container).
-CPATH="$(docker exec "$LIVE_CONTAINER" mktemp /tmp/ptl_XXXXXX.xml)"
-PTL="/tmp/ptl_$$.php"
-LIB="/tmp/ptl_$$_lib.php"
+CPATH="$(kit_container_tmp "$LIVE_CONTAINER" .xml)"
+trap 'docker exec "$LIVE_CONTAINER" rm -f "$CPATH" >/dev/null 2>&1 || true' EXIT
+docker cp "$XML" "${LIVE_CONTAINER}:${CPATH}" >/dev/null
 
-cleanup() { docker exec "$LIVE_CONTAINER" rm -f "$CPATH" "$PTL" "$LIB" >/dev/null 2>&1 || true; }
-trap cleanup EXIT
-
-# Ship a fresh copy of the importer and its library under unique names too,
-# then the XML. The importer finds the library by its own name plus _lib.
-docker cp "$SCRIPT_DIR/push-to-live.php" "${LIVE_CONTAINER}:${PTL}"
-docker cp "$SCRIPT_DIR/lib/publish.php" "${LIVE_CONTAINER}:${LIB}"
-docker cp "$XML" "${LIVE_CONTAINER}:${CPATH}"
-
-docker exec "$LIVE_CONTAINER" php "$PTL" "$CPATH" "$QUIZ" \
+kit_php "$LIVE_CONTAINER" push-to-live.php "$CPATH" "$QUIZ" \
     "--categoryid=$CATID" "--contextid=$CTXID" "--label=$LABEL" "--url=$MOODLE_URL"

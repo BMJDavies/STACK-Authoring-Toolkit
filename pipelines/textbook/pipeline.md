@@ -218,10 +218,11 @@ Coordinator. In: the reviewer's report. Out: a report to the user.
   summary, minor fixes the reviewer made, any new rules for the style guide,
   and the todo blocks the reviewer left, under the tag `<section-id>` on
   STACK's todo page, `<moodle>/question/type/stack/adminui/todo.php`
-  (`docs/WORKFLOW.md`, "Your to-do list in Moodle").
+  (`docs/WORKFLOW.md`, "Your to-do list in Moodle"). Then the STACK
+  workarounds the section uses: each tag and its number of questions.
 - Revise or escalate: what is blocked and what the user needs to decide.
 - Either way: the offer in the kit's `AGENTS.md`, "Contributing back", with
-  the frictions from the hand-offs and reports.
+  the frictions and upstream suggestions from the hand-offs and reports.
 
 ### 12. When the user has worked through the todo list [user]
 Coordinator, or role `stack-author`, with this pipeline's note, for anything
@@ -238,9 +239,10 @@ The user resolves each note either in Moodle or by answering you.
   out of Moodle") or from an export the user gives you. Step 10 before this
   would overwrite their edits.
 
-Then count the section's blocks left:
-`grep -c '\[\[todo' project/content/approved/<file>.xml` should be 0, or the
-number the user has chosen to leave open.
+Then count the section's notes left, which should be 0 or the number the user
+has chosen to leave open (`stack-workaround` blocks stay):
+
+    grep -o '\[\[todo[^]]*' project/content/approved/<file>.xml | grep -vc stack-workaround
 
 ## Unit: chapter
 
@@ -357,10 +359,11 @@ section as complete after step 10.
 
 - Print a one-line summary.
 - List accumulated issues.
-- **Collect frictions:** note the "Frictions" entries from this section's
-  hand-offs and reports, merging repeats and dropping any that name no
-  concrete cost. The feedback document records the author's and reviewer's,
-  so those survive compaction.
+- **Collect frictions and upstream suggestions:** note both from this
+  section's hand-offs and reports, merging repeats and dropping any that name no
+  concrete cost. The feedback document records the author's and reviewer's
+  frictions, and `project/stack-upstream/` holds the drafts, so those survive
+  compaction.
 - **Carry feedback forward:** read the feedback document the reviewer just
   wrote, and include its "lessons for the next unit" items in the next author
   spawn.
@@ -388,12 +391,15 @@ Notes left in the questions: <N>, on STACK's todo page
 <moodle>/question/type/stack/adminui/todo.php, one tag per section
 (<section-ids>); tag kit-review lists them all.
 
+STACK workarounds used: <tags, with the number of questions each, or "none">
+Upstream suggestions: <files in project/stack-upstream/, a line each, or "none">
+
 Feedback docs written:
 - project/feedback/<section-id>.md
 ```
 
 Then the offer in the kit's `AGENTS.md`, "Contributing back", with the
-frictions from your notes and the feedback documents.
+frictions and upstream suggestions from your notes and the feedback documents.
 
 Every "for your review" item that belongs to a single question also has a todo
 block in that question (style guide, "Notes for the human: `[[todo]]` blocks").

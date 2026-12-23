@@ -19,7 +19,8 @@
 # For trying question-variable code, helpers and validators, and for checking
 # how a STACK version behaves before writing a workaround or an issue. It runs
 # no CASText, inputs, PRTs or question tests, and plots do not work: use
-# api-check.sh and test-question.sh for those. It uses this machine's Maxima,
+# api-check.sh and test-question.sh for those, and render-sweep.sh to see how
+# expressions display. It uses this machine's Maxima,
 # not the CAS server's, so check the version line it prints first.
 #
 # How: STACK's own sandbox, stack/maxima/sandbox.wxm, is copied to a fresh
