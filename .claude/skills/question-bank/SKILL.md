@@ -10,7 +10,7 @@ questions between files and any question category on the site. Neither needs a
 quiz. They share their code with the publishing tools (`tools/lib/qbank.php`),
 so a question is matched, versioned and exported the same way everywhere.
 
-For the section pipeline itself (validate, preview, publish) use the
+For the section pipeline itself (test, preview, publish) use the
 `moodle-operations` skill: `push-review.sh` and `push-live.sh` also place
 questions in a quiz.
 

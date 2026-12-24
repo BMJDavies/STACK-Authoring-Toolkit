@@ -36,7 +36,7 @@ roles are dispatched, and the model and effort level each role gets.
 - No `extensions/`: `cp -r templates/extensions extensions` (local, ignored,
   needs no permission).
 - No `project/AGENTS.md`, or it still says "Template from the kit": do not
-  author, validate or publish. Follow `docs/ONBOARDING.md`.
+  author, test or publish. Follow `docs/ONBOARDING.md`.
 - No `project/course.md`, or it still says "Template from the kit": carry on,
   and offer to create it from `templates/project/course.md` with the user.
 - No `extensions/harness.md`, or it still says "Template from the kit": follow
@@ -68,14 +68,14 @@ rarely conflict; that matters more than the override rule above.
 ## Content rules
 
 STACK's essentials file comes first: the technical requirements for any STACK
-question, which `style-guide.md` builds on. Before writing, validating or
+question, which `style-guide.md` builds on. Before writing, testing or
 reviewing any question, read it verbatim, never from memory or a summary:
 
     tools/stack-guide.sh essentials
 
 It prints the file from the project's STACK clone (its `origin/master`, then
 `origin/dev`), or from GitHub when there is no clone, and says on stderr which
-it read. If it exits non-zero, stop: do not author, validate or review
+it read. If it exits non-zero, stop: do not author, test or review
 anything, and tell the user the essentials file could not be read. Tell the
 user when it read `dev`, and when it warns that the clone may be out of date.
 Where the essentials file and the style guide disagree, the style guide wins.
@@ -93,7 +93,7 @@ checklist and the kit's style guide or checklist disagree, the kit's wins.
 
 STACK has a guide of its own for two kinds of question: `stack_parsons.md` for
 any question with a `[[parsons]]` block, and `stack_free_text.md` for any with a
-`freetext` input. Before planning, writing, validating or reviewing such a
+`freetext` input. Before planning, writing, testing or reviewing such a
 question, read its guide verbatim in the same way:
 
     tools/stack-guide.sh stack_parsons.md
@@ -132,12 +132,12 @@ authored file, because recent files drift.
 
 ## The pipeline
 
-    develop-section -> planner -> author -> validate -> reviewer -> approved -> live
+    develop-section -> planner -> author -> test -> reviewer -> approved -> live
 
 | Role | Definition | Reasoning tier | Produces |
 |---|---|---|---|
 | planner | `.claude/agents/textbook-planner.md` | `deepest` | a plan document, no code |
-| author | `.claude/agents/textbook-author.md` | `standard` | validated Moodle XML |
+| author | `.claude/agents/textbook-author.md` | `standard` | tested Moodle XML |
 | reviewer | `.claude/agents/textbook-reviewer.md` | `rigorous` | an approved file, published |
 | enricher | `.claude/agents/textbook-enricher.md` | `rigorous` | improved feedback on live content |
 
@@ -150,7 +150,7 @@ when its description fits the task.
 
 The value is in the separation, not the mechanism. The planner must name the
 misconception before any code exists. The author cannot hand off a file that
-fails validation. The reviewer re-runs validation instead of trusting the
+fails its tests. The reviewer re-runs the tests instead of trusting the
 author, which is the single habit that catches the most defects.
 
 - Dispatch each role the way `extensions/harness.md` says. With no subagents,
@@ -161,14 +161,14 @@ author, which is the single habit that catches the most defects.
   an independent reviewer.
 - If neither works, perform the roles yourself in this conversation, in
   sequence, re-reading each role file as you start it. That loses some of the
-  independence, so keep the hand-offs as files and re-run validation as the
+  independence, so keep the hand-offs as files and re-run the tests as the
   reviewer rather than trusting your own earlier result.
 - One role at a time. Wait until a role has reported back before dispatching
   the next, whether your tool's dispatch call blocks or returns at once and
   notifies you later; do not poll it. Nothing else touches Moodle while a role
   is running: two at once collide.
-- The author validates its own work and hands off only files that pass.
-- The reviewer re-runs validation rather than trusting the author.
+- The author tests its own work and hands off only files that pass.
+- The reviewer re-runs the tests rather than trusting the author.
 - Each role reports the frictions it met with the kit or STACK, usually none.
   At the end of the run, raise them with the user and offer to discuss them or
   draft an issue or pull request (`docs/WORKFLOW.md`, "Frictions").
@@ -202,10 +202,13 @@ Code that avoids a defect in STACK is a workaround, marked with a
 skill).
 
 When the user answers in the conversation, change the XML, delete the block,
-re-validate and re-publish. When the user has edited in Moodle, pull their edits
+re-test and re-publish. When the user has edited in Moodle, pull their edits
 back into the approved file before any re-publish, or they are overwritten.
 
-## Validation
+## Testing
+
+"Testing" here means running a question's tests through STACK. It is not
+STACK's validation of a student's input (`style-guide.md`, "Three jobs").
 
     tools/api-check.sh <file>       fast inner loop, seconds per question
     tools/test-question.sh <file>   the real gate, before anything goes live
@@ -225,9 +228,9 @@ Runbook: `.claude/skills/moodle-operations/`.
 
 ## Standing rules
 
-- Never run validation in the background and poll for it. It is slow, produces
+- Never run the tests in the background and poll for them. It is slow, produces
   no output while running, and blocking is correct.
-- Never trust a previous step's claim that validation passed. Re-run it.
+- Never trust a previous step's claim that the tests passed. Re-run them.
 - Never commit on the user's behalf, in either repository, unless they have said
   to.
 - The XML under `project/content/` is the master copy. Moodle is a rendering

@@ -103,7 +103,7 @@ answer.
 **A Moodle they do not control is not supported.** If they describe an
 institutional or hosted Moodle where they cannot reach a command line, stop and
 say so plainly. The pipeline publishes by executing PHP inside the Moodle
-installation. Without that access, the authoring and validation half still works
+installation. Without that access, the authoring and testing half still works
 and the publishing half does not. Do not attempt a workaround.
 
 Then send them to the parts of `docs/SETUP.md` they actually need, rather than all ten
@@ -170,6 +170,11 @@ not assume, `git -C extensions init` if they want it under version control.
 5. What is the natural unit of delivery: chapter, module, topic? This decides how
    courses, sections and quizzes are laid out.
 6. Do they have an existing question bank whose conventions should be matched?
+7. How should questions share credit and give feedback? Teachers' views differ
+   strongly, so offer the kit's defaults in the "Credit and feedback policy"
+   section of `course.md` and record their choices there; never choose for them.
+   "Not decided yet" is a fine answer: the defaults apply, and you ask when a
+   question needs more.
 
 **This release supports source-led authoring only**, where questions are adapted
 from existing material. Authoring against a syllabus with no source text is
@@ -188,7 +193,7 @@ plainly rather than improvising it.
 
 Fill in `project/AGENTS.md` and `project/course.md`: replace every `<...>` in
 the templates with their answers, and delete the comment at the top of each.
-Questions B1 and B1b go in `course.md`; if they have a course handbook, its
+Questions B1, B1b and B7 go in `course.md`; if they have a course handbook, its
 outline, learning objectives and syllabus fill in "The course". The rest goes
 in `AGENTS.md`. Keep it short: it is loaded on every
 request, so length here costs them on every interaction. Generic instructions
@@ -196,7 +201,7 @@ are already in the kit's `AGENTS.md`; do not copy them across.
 
 Then fill in `project/project.conf` with the ids that `docs/SETUP.md` section 6
 prints, and run `tools/check-stack-version.sh`. If it fails, stop: a STACK older
-than 4.13.0 fails every route-style question test, so nothing can be validated
+than 4.13.0 fails every route-style question test, so nothing can be tested
 until it is upgraded. Say which service is too old and point to the `docs/SETUP.md`
 section the script names.
 

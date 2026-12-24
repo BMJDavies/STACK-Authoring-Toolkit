@@ -43,7 +43,7 @@ docker cp tools/quiz-admin.php <container>:/tmp/qa.php
 docker cp tools/add-resource.php <container>:/tmp/add-resource.php
 ```
 
-The push and validate wrappers ship their own copies each run, so they need
+The push and test wrappers ship their own copies each run, so they need
 nothing here.
 
 ## Step 3: plan the chapter
@@ -61,7 +61,7 @@ nothing here.
 
 ## Cadence: run to first draft
 
-After approval, run every section (plan, author, validate, review) to completion
+After approval, run every section (plan, author, test, review) to completion
 without pausing, then hand back one consolidated sign-off list. The plan
 approval is the single human checkpoint.
 
@@ -74,7 +74,7 @@ approval is the single human checkpoint.
 - **Only stop mid-run for a genuine blocker:** an irreversible and ambiguous
   editorial choice that changes correctness, a source ambiguity where guessing
   wrong corrupts the mathematics, or a hard failure the protocol already
-  escalates on (a spawn failing twice, validation failing twice, the reviewer
+  escalates on (a spawn failing twice, the tests failing twice, the reviewer
   exceeding two rounds). Never silently skip a source question.
 - If the user says "run unattended", waive even the plan gate and surface the
   plan inside the final summary.
@@ -100,7 +100,7 @@ randomised.
 
 If the spawn fails, retry once, then escalate.
 
-### Checkpoint 2: authoring and validation
+### Checkpoint 2: authoring and testing
 
 Spawn the author with the plan path, output path and target quiz.
 
@@ -108,10 +108,10 @@ On return, verify independently:
 
 - The file exists where it should be.
 - Run `tools/test-question.sh <path>` yourself. The author's loop uses the fast
-  API check, so this is the first and only Moodle-import validation. It stays
+  API check, so this is the first and only test through a Moodle import. It stays
   mandatory. If a second Moodle stack is configured, use `--sandbox` so
-  validation does not contend with a push on the main stack.
-- If validation fails, send the error back for one fix attempt, then escalate.
+  the tests do not contend with a push on the main stack.
+- If the tests fail, send the error back for one fix attempt, then escalate.
 
 Foreground, blocking. Do not background it and poll: that is the most common way
 a completed run gets lost.

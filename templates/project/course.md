@@ -63,3 +63,20 @@ covers.>
 
 <Sections of the source the course does not teach or does not assess, and
 which. "None" if there are none.>
+
+## Credit and feedback policy
+
+How this course's questions share credit and give feedback (the kit's
+`style-guide.md`, "Three jobs"). Teachers' views on this differ: the choices are
+the course's. A setting left as the kit's default in brackets is that default;
+a case no setting settles is a question for the user, and the answer goes under
+"Decisions" with its date.
+
+- Credit within a PRT: <1 or 0, diagnostics feedback-only (kit default) / a share for each criterion / a share for named near-misses>
+- Follow-through: <a later part is marked against the student's own earlier answer (kit default) / never>
+- Practice and assessed quizzes: <marked alike (kit default) / how they differ, e.g. penalties, partial credit>
+- What feedback may reveal: <never the answer to this or a later part (kit default) / more>
+
+### Decisions
+
+- <date>: <case> -> <decision>

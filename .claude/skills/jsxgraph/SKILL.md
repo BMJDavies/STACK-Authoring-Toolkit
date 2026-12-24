@@ -185,7 +185,7 @@ b.create('point', [{#-b/2#}, {#qval#}],
 
 ## Known limits
 
-- Figures cannot be screenshotted inside validation. After embedding one, flag
+- Figures cannot be screenshotted inside the tests. After embedding one, flag
   it for a human to look at. Nothing in the automated pipeline can tell you the
   picture is wrong.
 - If a figure is draggable and its state feeds a student answer, the board state

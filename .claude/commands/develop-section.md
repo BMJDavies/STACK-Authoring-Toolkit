@@ -70,16 +70,16 @@ For most sections you should be able to approve without involving the user.
 Invoke the `textbook-author` agent with the plan path, the output filename, and the target
 quiz.
 
-The author executes, validates, and hands off a green file. If it escalates:
-validation issues get up to three rounds; a genuine plan problem means either
+The author executes, tests, and hands off a green file. If it escalates:
+failing tests get up to three rounds; a genuine plan problem means either
 adjusting the plan or explaining why it stands.
 
-## Step 5: validate it yourself
+## Step 5: test it yourself
 
 Run `tools/audit-draft.py <path>`, then `tools/test-question.sh <path>`. The
 audit catches an unfinished file that still grades its own tests; the author's
 loop uses the fast API check, so `test-question.sh` is the first real
-Moodle-import validation. Do not skip either because the author said it passed.
+test through a Moodle import. Do not skip either because the author said it passed.
 An audit FAIL goes straight back to the author.
 
 Foreground, blocking. Do not background and poll.
@@ -121,7 +121,7 @@ The user resolves each note either in Moodle or by answering you.
 
 - **Answered in the conversation:** make the change in
   `project/content/approved/<file>.xml` (dispatch the author for anything
-  beyond a trivial edit), delete that todo block, re-validate, re-publish.
+  beyond a trivial edit), delete that todo block, re-test, re-publish.
 - **Edited in Moodle:** pull the quiz back first, and take only the user's edits
   into the approved file. Do not re-publish before this, or their Moodle edits
   are overwritten.
@@ -158,9 +158,9 @@ section is in flight. Use `tools/log.sh`, not a raw `echo` with an inline
 
 ## Guardrails
 
-- Never skip validation.
+- Never skip the tests.
 - Never commit.
-- If Docker is down, or the validator fails for infrastructure reasons rather
+- If Docker is down, or the tests fail for infrastructure reasons rather
   than content reasons, pause and say so.
 - Respect the reviewer's revision requests. Do not shortcut by rewriting the
   file yourself.
