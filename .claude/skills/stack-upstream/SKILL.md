@@ -92,7 +92,8 @@ It reports an entry READY TO REMOVE when its `version` is a release number and
 the targeted STACK is at least that version. Then, in each question listed,
 restore the plain code, delete the block and the comments, run
 the pipeline's gate, and ask before re-publishing; drop or relax a style
-rule that names the tag.
+rule that names the tag. If a question fails without its workaround, put it
+back and tell the user.
 
 ## Suggesting changes to STACK
 
