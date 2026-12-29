@@ -27,7 +27,11 @@ brings the change, and nothing in Moodle changes. Then:
    `tools/test-question.sh`. Steps your instructions copied from the old
    `develop-section.md` or `develop-chapter.md` now live in
    `pipelines/textbook/pipeline.md`.
-5. **If you ran `tools/sync-to-home.sh`**, now removed, remove what it
+5. **Approving publishing separately.** Asking for a section or chapter
+   approves publishing it. If you had asked to approve publishing separately,
+   add `Options: textbook: user-review per-unit` to `project/AGENTS.md`: it
+   stops after each section's review, before anything goes live.
+6. **If you ran `tools/sync-to-home.sh`**, now removed, remove what it
    installed: `while read -r f; do rm -rf ~/.claude/"$f"; done <
    ~/.claude/.kit-manifest; rm ~/.claude/.kit-manifest`.
 
