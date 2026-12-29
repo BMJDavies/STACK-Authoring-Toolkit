@@ -40,6 +40,9 @@ When a release needs you to change an existing project, `docs/UPGRADING.md` says
   prints the model working on every seed.
 - `tools/stack-guide.sh` reads any file in STACK's `agents/` folder, and, as
   a last resort, a draft in the clone's working tree, which it reports.
+- `api-check.sh` no longer fails a question for the `[[todo]]` blocks in its
+  question description, which the STACK API refuses. It leaves them out of
+  what it sends and never changes the file; a block anywhere else still fails.
 
 ## 0.1.0
 

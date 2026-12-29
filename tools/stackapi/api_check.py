@@ -33,6 +33,11 @@ args = ap.parse_args()
 # deployed seeds, matching validate-questions.php.
 INJECT_SEEDS = [1, 42, 137, 256, 999]
 
+# A whole [[todo]] block. An [[escape]] inside it is taken as one piece, since
+# it may quote a "[[/todo]]" of its own.
+TODO_BLOCK = re.compile(
+    r"\[\[todo\b[^\]]*\]\](?:\[\[escape\]\].*?\[\[/escape\]\]|.)*?\[\[/todo\]\]", re.S)
+
 root = ET.parse(args.xmlfile).getroot()
 questions = [q for q in root.findall("question") if q.get("type") == "stack"]
 if not questions:
@@ -90,6 +95,15 @@ for q in questions:
     seeds = [el.text for el in q.findall("deployedseed")] or [str(s) for s in INJECT_SEEDS]
     for el in q.findall("deployedseed"):
         q.remove(el)
+
+    # Strip [[todo]] blocks from the question description, where the kit leaves
+    # its notes for the user (style-guide.md, "Notes for the human"): /test
+    # refuses any question holding one, while Moodle accepts them. This only
+    # touches the POST payload. Anywhere else a block breaks the kit's rules,
+    # so it stays and the question fails.
+    desc = q.find("questiondescription/text")
+    if desc is not None and desc.text:
+        desc.text = TODO_BLOCK.sub("", desc.text)
 
     # One request per seed, each a copy of the question with that one seed.
     res = {"messages": "", "results": {}}
