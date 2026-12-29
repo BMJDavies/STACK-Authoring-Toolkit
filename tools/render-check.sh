@@ -6,9 +6,8 @@
 # question grades fine but looks wrong on screen.
 #
 # Usage:
-#   tools/render-check.sh path/to/file.xml       # check one file
-#   tools/render-check.sh --match Ch6            # all project/content/approved/*Ch6*.xml
-#   tools/render-check.sh --all                  # every project/content/approved/*.xml
+#   tools/render-check.sh path/to/file.xml...    # check these files
+#   tools/render-check.sh path/to/folder         # every *.xml in the folder
 #
 # Exit 0 = no flags. Exit 1 = at least one flag. Exit 2 = bad invocation.
 #
@@ -24,7 +23,7 @@ source "$SCRIPT_DIR/lib/project.sh"
 load_project_conf
 
 if [ "$#" -lt 1 ]; then
-    echo "Usage: $0 <xml-path> | --match <substring> | --all" >&2
+    echo "Usage: $0 <xml-file-or-folder>..." >&2
     exit 2
 fi
 
@@ -44,31 +43,27 @@ stage_batch() {
     docker exec "$CONTAINER" php /opt/render-check.php --all
 }
 
-case "$1" in
-    --all)
-        stage_batch "$PROJECT_DIR"/content/approved/*.xml
-        exit $?
-        ;;
-    --match)
-        if [ -z "${2:-}" ]; then
-            echo "Usage: $0 --match <substring>  (e.g. --match Ch6)" >&2
-            exit 2
-        fi
-        FILES=("$PROJECT_DIR"/content/approved/*"$2"*.xml)
-        if [ ! -e "${FILES[0]}" ]; then
-            echo "No files matching $PROJECT_DIR/content/approved/*$2*.xml" >&2
-            exit 2
-        fi
-        stage_batch "${FILES[@]}"
-        exit $?
-        ;;
-    *)
-        if [ ! -f "$1" ]; then
-            echo "Not a file: $1" >&2
-            exit 2
-        fi
-        docker cp "$1" "$CONTAINER:/tmp/rc-target.xml" >/dev/null
-        docker exec "$CONTAINER" php /opt/render-check.php /tmp/rc-target.xml
-        exit $?
-        ;;
-esac
+shopt -s nullglob
+FILES=()
+for a in "$@"; do
+    if [ -d "$a" ]; then
+        FILES+=("$a"/*.xml)
+    elif [ -f "$a" ]; then
+        FILES+=("$a")
+    else
+        echo "Not a file or folder: $a" >&2
+        exit 2
+    fi
+done
+if [ "${#FILES[@]}" -eq 0 ]; then
+    echo "No XML files in: $*" >&2
+    exit 2
+fi
+
+if [ "${#FILES[@]}" -gt 1 ]; then
+    stage_batch "${FILES[@]}"
+    exit $?
+fi
+docker cp "${FILES[0]}" "$CONTAINER:/tmp/rc-target.xml" >/dev/null
+docker exec "$CONTAINER" php /opt/render-check.php /tmp/rc-target.xml
+exit $?

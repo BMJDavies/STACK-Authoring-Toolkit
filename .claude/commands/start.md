@@ -1,9 +1,9 @@
 ---
-description: Set up a project for this kit. Detects what is installed, asks what it cannot detect, creates the project/ folder (its own repository) from templates/project/ and the extensions/ folder from templates/extensions/, and writes the project instructions.
+description: Set up a project for this kit, or switch or add a pipeline. Finds out what you want to do, designs the process from the kit's pipelines, roles and tools, sets up only what that needs, and writes the design into project/.
 ---
 
 Follow `docs/ONBOARDING.md` in this repository.
 
-Read it in full before doing anything. It tells you what to detect about this
-machine, what to ask the user and in what order, what is out of scope for this
-release, and what to write when you have the answers.
+Read it in full before doing anything. It says what to detect, what to find out
+and how, how to design the user's pipeline from the answers, and what to set up
+and write. On a project already set up, it switches or adds a pipeline.

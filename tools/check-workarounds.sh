@@ -30,7 +30,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/project.sh
 source "$SCRIPT_DIR/lib/project.sh"
-load_project_conf
+# A project without Moodle has no project.conf.
+[ ! -f "$PROJECT_DIR/project.conf" ] || load_project_conf
 
 # One or more sources, separated by spaces, tried in turn.
 RAW="https://raw.githubusercontent.com/maths/moodle-qtype_stack"

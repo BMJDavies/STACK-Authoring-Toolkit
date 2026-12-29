@@ -1,6 +1,6 @@
 ---
 name: quiz-settings
-description: Default Moodle quiz settings for interactive-textbook style quizzes, and how to override them. Wraps tools/quiz-admin.php.
+description: Default Moodle quiz settings for formative quizzes, for any pipeline that delivers into Moodle quizzes, and how to override them. Wraps tools/quiz-admin.php.
 ---
 
 # Quiz settings
@@ -60,7 +60,7 @@ first topic is section 1) before you run the command.
 
 `quiz-admin.php` only creates the shell. Grouping questions onto pages happens
 when you run `push-live.sh`. If every question name carries a page code
-(`_P03_`; style guide, "Page codes in question names"), pages follow the codes.
+(`_P03_`), pages follow the codes.
 Otherwise it groups by count, keeping descriptions with the questions that
 follow them and never stranding a single item on its own page. Prefer the codes:
 they are the plan's pages, and the review quiz follows them as well.

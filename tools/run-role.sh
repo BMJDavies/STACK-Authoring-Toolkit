@@ -3,19 +3,28 @@
 # assistant tool without subagents. The coordinating session runs it; the user
 # normally does not.
 #
-#   tools/run-role.sh <role> <input...>             run the role
-#   tools/run-role.sh --dry-run <role> <input...>   print the command and prompt only
-#   tools/run-role.sh --check                       can a role edit files and run tools unattended
+#   tools/run-role.sh [--pipeline <name>] <role> <input...>   run the role
+#   tools/run-role.sh --dry-run [--pipeline <name>] <role> <input...>
+#                                    print the command and prompt only
+#   tools/run-role.sh --check        can a role edit files and run tools unattended
 #
-# <role> is planner, author, reviewer or enricher; its prompt is the body of
-# .claude/agents/textbook-<role>.md. <input> is free text: a section reference
-# for the planner; plan or XML paths, quiz id and notes for the others.
+# <role> is planner, author, reviewer, enricher, or a role of your own. The
+# prompt is the role as pipelines/README.md, "A role at dispatch", composes
+# it: its core, stack-<role>.md, the first found in the project's agents/
+# (project/, or $STACK_PROJECT), extensions/agents/, .claude/agents/; then
+# the pipeline's notes, roles/<role>.md and the option notes the run's options
+# select (roles/<role>.<option>-<value>.md), from each folder the pipeline is
+# read from, base first (pipelines/, extensions/pipelines/, the project's
+# pipelines/). The pipeline is --pipeline, else the default on the
+# Pipelines: line of the project's AGENTS.md, else textbook. Its options are
+# the header defaults, then the project's Options: line. The files used are
+# named on stderr. <input> is free text: what the pipeline's step names.
 #
-# A role run this way is told not to write to Moodle: to validate, then stop
-# where its role says to publish and report what it would have done. The
-# coordinating session, which the user is watching, publishes after asking.
-# Nothing enforces this, so do not give a role run this way permissions you
-# would not give it unwatched.
+# A role run this way may validate and preview (push-review.sh, then
+# render-check.sh), and is told not to publish or change quizzes: no role
+# publishes; the coordinating session does, as its pipeline says. Nothing
+# enforces this, so do not give a role run this way permissions you would not
+# give it unwatched.
 #
 # Settings, as lines in extensions/harness.md:
 #
@@ -60,9 +69,10 @@ setting() {
 }
 
 load_harness() {
-    [ -f "$HARNESS" ] || die "no $HARNESS. Ask your assistant to follow Stage 0 of docs/ONBOARDING.md."
+    local fix="Ask your assistant to follow \"The harness, once per machine\" in docs/ONBOARDING.md."
+    [ -f "$HARNESS" ] || die "no $HARNESS. $fix"
     if grep -q "Template from the kit" "$HARNESS"; then
-        die "$HARNESS is still the template. Ask your assistant to follow Stage 0 of docs/ONBOARDING.md."
+        die "$HARNESS is still the template. $fix"
     fi
     CLI="$(setting cli)"
     [ -n "$CLI" ] || die "no run-role.cli line in $HARNESS."
@@ -88,6 +98,8 @@ build_cmd() {
 }
 
 DRY_RUN=0
+PIPELINE=""
+PIPELINE_FROM="--pipeline"
 case "${1:-}" in
     --check)
         # Proves what a role needs with nobody present: the tool answers, may
@@ -122,21 +134,105 @@ $out"
     --dry-run) DRY_RUN=1; shift ;;
     ""|-h|--help) usage ;;
 esac
+if [ "${1:-}" = --pipeline ]; then
+    [ $# -ge 2 ] || usage
+    PIPELINE="$2"; shift 2
+fi
 
 [ $# -ge 2 ] || usage
 ROLE="$1"; shift
 INPUT="$*"
 
 case "$ROLE" in
-    planner|author|reviewer|enricher) ;;
-    *) die "unknown role '$ROLE'; expected planner, author, reviewer or enricher." ;;
+    *[![:lower:][:digit:]-]*|"") die "bad role name '$ROLE': lower-case letters, digits and hyphens only." ;;
 esac
 
-ROLE_FILE="$KIT_DIR/.claude/agents/textbook-$ROLE.md"
-[ -f "$ROLE_FILE" ] || die "no role file at $ROLE_FILE."
+# A file's body without its YAML header, and one field of that header.
+body() { awk 'NR==1 && $0=="---" {h=1; next} h && $0=="---" {h=0; next} !h' "$1"; }
+field() {
+    awk -v k="$2" 'NR==1 && $0=="---" {h=1; next} h && $0=="---" {exit}
+        h && index($0, k ":") == 1 {
+            sub("^" k ":[[:space:]]*", ""); sub("[[:space:]]+$", ""); print; exit
+        }' "$1"
+}
 
-# The role body without its YAML header.
-BODY="$(awk 'NR==1 && $0=="---" {h=1; next} h && $0=="---" {h=0; next} !h' "$ROLE_FILE")"
+# The pipeline: --pipeline, else the default on the project's Pipelines: line
+# (the entry marked "(default)", else the first), else textbook.
+if [ -z "$PIPELINE" ]; then
+    line="$(sed -n 's/^Pipelines:[[:space:]]*//p' "$PROJECT_DIR/AGENTS.md" 2>/dev/null | head -n 1 || true)"
+    case "$line" in "<"*) line="" ;; esac
+    if [ -n "$line" ]; then
+        PIPELINE="$(printf '%s\n' "$line" | tr ',' '\n' | grep '(default)' | head -n 1 || true)"
+        [ -n "$PIPELINE" ] || PIPELINE="$(printf '%s\n' "$line" | cut -d, -f1)"
+        PIPELINE="$(printf '%s' "${PIPELINE%%(*}" | tr -d '[:space:]')"
+        PIPELINE_FROM="the Pipelines: line of $PROJECT_DIR/AGENTS.md"
+    else
+        PIPELINE=textbook
+        PIPELINE_FROM="no Pipelines: line, so the default"
+    fi
+fi
+case "$PIPELINE" in
+    *[![:lower:][:digit:]-]*|"") die "bad pipeline name '$PIPELINE': lower-case letters, digits and hyphens only." ;;
+esac
+
+CORE=""
+for dir in "$PROJECT_DIR/agents" "$KIT_DIR/extensions/agents" "$KIT_DIR/.claude/agents"; do
+    if [ -f "$dir/stack-$ROLE.md" ]; then CORE="$dir/stack-$ROLE.md"; break; fi
+done
+[ -n "$CORE" ] || die "no stack-$ROLE.md in the project's agents/, extensions/agents/ or .claude/agents/."
+
+# The folders the pipeline is read from, first match first: a folder with no
+# pipeline.md, or one whose pipeline.md says extends:, adds to the next one
+# down the list.
+FOLDERS=()
+for dir in "$PROJECT_DIR/pipelines/$PIPELINE" "$KIT_DIR/extensions/pipelines/$PIPELINE" "$KIT_DIR/pipelines/$PIPELINE"; do
+    [ -d "$dir" ] || continue
+    FOLDERS=("$dir" ${FOLDERS[@]+"${FOLDERS[@]}"})
+    [ -f "$dir/pipeline.md" ] && [ -z "$(field "$dir/pipeline.md" extends)" ] && break
+done
+[ ${#FOLDERS[@]} -gt 0 ] || die "no pipeline '$PIPELINE' in the project's pipelines/, extensions/pipelines/ or pipelines/."
+
+# The run's options, one "<option> <value>" per line: each pipeline.md
+# header's defaults, base first, then this pipeline's part of the project's
+# Options: line ("textbook: output xml, preview api; bank-improve: ...").
+header_options() {
+    awk 'NR==1 && $0=="---" {h=1; next} h && $0=="---" {exit}
+        h && /^options:/ {o=1; next}
+        o && /^[[:space:]]+[a-z-]+:/ {
+            sub(/#.*/, ""); gsub(/[[:space:]]/, ""); sub(":", " "); print; next
+        }
+        o {o=0}' "$1"
+}
+OPTIONS="$(
+    for dir in "${FOLDERS[@]}"; do
+        [ -f "$dir/pipeline.md" ] && header_options "$dir/pipeline.md"
+    done
+    sed -n 's/^Options:[[:space:]]*//p' "$PROJECT_DIR/AGENTS.md" 2>/dev/null | head -n 1 |
+        tr ';' '\n' | sed -n "s/^[[:space:]]*$PIPELINE:[[:space:]]*//p" | tr ',' '\n' |
+        sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep ' ' || true
+)"
+OPTIONS="$(printf '%s\n' "$OPTIONS" | awk 'NF == 2 {
+    if (!($1 in v)) k[++n] = $1; v[$1] = $2 } END { for (i = 1; i <= n; i++) print k[i], v[k[i]] }')"
+
+echo "run-role: pipeline $PIPELINE ($PIPELINE_FROM)" >&2
+echo "run-role: options $(printf '%s' "$OPTIONS" | tr '\n' ',' | sed 's/,/, /g')" >&2
+echo "run-role: core $CORE" >&2
+BODY="$(body "$CORE")"
+NOTES=""
+for dir in "${FOLDERS[@]}"; do
+    while IFS= read -r note; do
+        [ -f "$note" ] || continue
+        echo "run-role: note $note" >&2
+        NOTES="${NOTES:+$NOTES, }\`${note#"$KIT_DIR"/}\`"
+        BODY="$BODY
+
+$(body "$note")"
+    done < <(echo "$dir/roles/$ROLE.md"
+             printf '%s\n' "$OPTIONS" | while read -r opt val; do
+                 [ -n "$val" ] && echo "$dir/roles/$ROLE.$opt-$val.md"
+             done)
+done
+[ -n "$NOTES" ] || echo "run-role: warning: pipeline $PIPELINE has no note for $ROLE" >&2
 
 load_harness
 
@@ -156,14 +252,18 @@ You are running as a separate, non-interactive process, started by
 during the run. Read the kit's \`AGENTS.md\` and the layer files it names first,
 if they are not already in your context.$PROJECT_NOTE
 
+The pipeline is \`$PIPELINE\`. Its notes for your role are already above,
+after your role's own text: ${NOTES:-none}. They are the notes your dispatch
+names; you need not read them again.
+
 Where your role says to ask or escalate to the user, stop at that point and put
 the question in your final report instead of waiting.
 
-Do not write to Moodle. Validation is allowed (\`tools/api-check.sh\`,
-\`tools/test-question.sh\`, which uses the sandbox). Publishing and previewing
-(\`tools/push-live.sh\`, \`tools/push-review.sh\`) and creating or changing quizzes
-are not: where your role says to do one, stop there and report what you would
-have done, to which quiz.
+Validating and previewing are allowed (\`tools/api-check.sh\`,
+\`tools/test-question.sh\`, \`tools/push-review.sh\`,
+\`tools/render-check.sh\`): previewing is not publishing. Publishing
+(\`tools/push-live.sh\`) and creating or changing quizzes are not: where your
+role says to do one, skip it and say so in your report.
 
 Your final output is your hand-off report.
 

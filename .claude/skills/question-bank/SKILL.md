@@ -1,6 +1,6 @@
 ---
 name: question-bank
-description: Import a Moodle XML file into a named question category, and export questions from Moodle (a category, a quiz, or chosen question ids), with no quiz needed. Use for round trips through Moodle (put questions in a bank, let a person edit them there, bring the edits back) and for work outside the section pipeline, such as reviewing someone else's question files.
+description: Import a Moodle XML file into a named question category, and export questions from Moodle (a category, a quiz, or chosen question ids), with no quiz needed. Use for round trips through Moodle (put questions in a bank, let a person edit them there, bring the edits back) and for work outside a pipeline, such as reviewing someone else's question files.
 ---
 
 # Question banks: import and export
@@ -10,9 +10,13 @@ questions between files and any question category on the site. Neither needs a
 quiz. They share their code with the publishing tools (`tools/lib/qbank.php`),
 so a question is matched, versioned and exported the same way everywhere.
 
-For the section pipeline itself (validate, preview, publish) use the
+To validate, preview and publish into quizzes, use the
 `moodle-operations` skill: `push-review.sh` and `push-live.sh` also place
 questions in a quiz.
+
+For a category with its subcategories, such as a whole bank, use
+`tools/moodle-php.sh question-bank.php` instead: `list`, `export`, `import` and
+`update` keep the category tree (its header has the usage).
 
 ## Naming a category
 

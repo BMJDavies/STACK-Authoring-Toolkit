@@ -1,10 +1,10 @@
 <?php
 /**
- * Create or update a Moodle quiz with interactive-textbook defaults.
+ * Create or update a Moodle quiz with the kit's formative defaults.
  *
- * Wraps Moodle's quiz module API so agents can spin up a new quiz for a new
- * section, or adjust settings on an existing one, without clicking through
- * the Moodle UI.
+ * Wraps Moodle's quiz module API so agents can spin up a new quiz in a
+ * course section, or adjust settings on an existing one, without clicking
+ * through the Moodle UI.
  *
  * Usage (from your Mac terminal):
  *   docker cp tools/quiz-admin.php <container>:/tmp/quiz-admin.php
@@ -12,7 +12,7 @@
  *   docker exec <container> php /tmp/quiz-admin.php update --quizid=75 --attempts=2
  *   docker exec <container> php /tmp/quiz-admin.php show   --quizid=75
  *
- * Defaults (see style-guide.md and the quiz-settings skill):
+ * Defaults (see the quiz-settings skill):
  *   - preferredbehaviour = adaptivenopenalty  (STACK "Adaptive mode")
  *   - shufflequestions off, shuffleanswers off
  *   - attempts = 0 (unlimited), grademethod = highest
@@ -96,7 +96,7 @@ function cmd_create(array $opts, array $defaults): void {
         echo "create requires --courseid and --name\n"; exit(1);
     }
     if (empty($opts['section'])) {
-        echo "WARNING: --section not specified, quiz will be created in section 0 (General). Use --section=N to place it in the correct chapter section.\n";
+        echo "WARNING: --section not specified, quiz will be created in section 0 (General). Use --section=N to place it in the correct course section.\n";
     }
     global $DB;
     $courseid = (int)$opts['courseid'];

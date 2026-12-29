@@ -36,12 +36,12 @@ def load(source):
 
 
 def files_to_search(project, kit):
-    pats = [f'{project}/content/approved/*.xml', f'{project}/content/drafts/*.xml',
+    pats = [f'{project}/content/approved/**/*.xml', f'{project}/content/drafts/**/*.xml',
             f'{project}/style-guide.md', f'{kit}/style-guide.md',
             f'{kit}/tools/*.php', f'{kit}/tools/*.py', f'{kit}/tools/*.sh']
     me = os.path.abspath(__file__)
     for p in pats:
-        for f in sorted(glob.glob(p)):
+        for f in sorted(glob.glob(p, recursive=True)):
             if os.path.abspath(f) != me and not f.endswith('check-workarounds.sh'):
                 yield f
 

@@ -1,11 +1,11 @@
 ---
 name: textbook-source-material
-description: How to turn source material (a chapter of a textbook, notes or worksheets) into a structured work order for authoring STACK questions.
+description: For the planner, in any pipeline that works from source material. How to turn source material (a chapter of a textbook, notes or worksheets) into a structured work order for authoring STACK questions.
 ---
 
 # Turning source material into a work order
 
-Input: a section of an existing document.
+Input: a part of an existing document.
 Output: a numbered work order listing every item the author should produce.
 
 There are two paths. Pick the one that matches your project and say which in
@@ -50,19 +50,19 @@ extraction is a convenience, not an authority.
 
 Go through and classify every item. Your source will have its own structural
 markers; write your project's map into this skill once you know it. The table
-below is one worked example, not a schema to match:
+below is one worked example, not a schema to match; a pipeline's note for the
+planner says what each kind becomes in what it delivers:
 
 | Marker | What it is | Becomes |
 |--------|------------|---------|
-| "A Linear inequalities" | Section header | Quiz, plus the first `description` question |
-| Key points panel | Key point | `description` with a `tb-keypoint` div |
-| Worked example | Worked example | `description` (or skinny STACK if it has a figure) with a `tb-example` heading |
+| "A Linear inequalities" | Unit header | the unit, and its first `description` |
+| Key points panel | Key point | `description` |
+| Worked example | Worked example | `description` (or skinny STACK if it has a figure) |
 | A1, A2, B1, B2 | Development question | STACK interactive question |
 | Discussion marginalia | Discussion prompt | STACK with an explicit "discuss with a partner" prompt, or a `description` |
-| "Exercise" plus numbered questions | Exercise | STACK, compact validation, `tb-exercise` heading |
+| "Exercise" plus numbered questions | Exercise | STACK, compact validation |
 | Starred questions | Harder exercise | Same, flagged for difficulty |
-| "Mixed questions" | End-of-chapter mixed | Separate quiz |
-| "Test yourself" | Self-assessment | Separate quiz |
+| "Mixed questions", "Test yourself" | End-of-unit review | a unit of its own |
 
 ### Step 3: check nothing was dropped
 
@@ -97,15 +97,14 @@ than improvising it.
 ## Work order format
 
 ```markdown
-# Work order: <topic> <section>
+# Work order: <topic> <unit>
 
 Source: <project/sources/file.pdf pages X-Y>  |  Spec outcomes: <quoted>
 Output file: project/content/drafts/<filename>.xml
-Target quiz: <name, or "new">
 
 ## Items (in order)
 
-1. **Description**: section header "A. <title>"
+1. **Description**: unit header "A. <title>"
 2. **Description**: intro paragraph plus key point
 3. **STACK (algebraic)**: question A1, "<short description>"
    - Input: algebraic, tans = …

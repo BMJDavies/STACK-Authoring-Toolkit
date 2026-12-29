@@ -65,7 +65,7 @@ adds:
       re-validate.[[/escape]][[/todo]]
 
 - **Not review notes.** The blocks stay while the workaround is needed, and a
-  section is finished with them in place. STACK's todo page lists them under
+  unit is finished with them in place. STACK's todo page lists them under
   `stack-workaround`. To count only the review notes in a file:
   `grep -o '\[\[todo[^]]*' <file> | grep -vc stack-workaround`.
 - **Widespread workarounds: a style rule, no blocks.** Where a workaround is
@@ -91,8 +91,9 @@ and when asked (moodle-operations skill, "Questions with `[[todo]]` blocks").
 It reports an entry READY TO REMOVE when its `version` is a release number and
 the targeted STACK is at least that version. Then, in each question listed,
 restore the plain code, delete the block and the comments, run
-`tools/test-question.sh`, and ask before re-publishing; drop or relax a style
-rule that names the tag.
+the pipeline's gate, and ask before re-publishing; drop or relax a style
+rule that names the tag. If a question fails without its workaround, put it
+back and tell the user.
 
 ## Suggesting changes to STACK
 

@@ -3,8 +3,8 @@
 # inside RANDOMISED questions. These silently mark students wrong on every
 # seed except the one the literal happens to match (the D9/D12/D13 bug class).
 #
-# Usage: tools/audit-test-inputs.sh [path-or-glob...]
-#        defaults to the project's content/approved/*.xml
+# Usage: tools/audit-test-inputs.sh <file-or-folder>...
+#        a folder means every *.xml in it
 #
 # A testinput is flagged if BOTH:
 #   1. the enclosing <question> has rand(...) in <questionvariables>, AND
@@ -19,24 +19,31 @@
 # eye. This is a triage report, not a guard rail.
 #
 # Output: TSV with columns: file<TAB>line<TAB>question<TAB>input<TAB>value
-# Exit 0 always.
+# Exit 0, or 2 with no argument or if a file given does not exist (the
+# others are still audited).
 
 set -u
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=lib/project.sh
-source "$SCRIPT_DIR/lib/project.sh"
-
-shopt -s nullglob
-files=("$@")
-if [ ${#files[@]} -eq 0 ]; then
-  files=("$PROJECT_DIR"/content/approved/*.xml)
+if [ $# -eq 0 ]; then
+  echo "Usage: $0 <file-or-folder>..." >&2
+  exit 2
 fi
+shopt -s nullglob
+files=()
+for a in "$@"; do
+  if [ -d "$a" ]; then files+=("$a"/*.xml); else files+=("$a"); fi
+done
 
 # Two-pass approach per file: scan for randomised questions, then for each
 # <qtest> check whether it has any expected-correct PRT. If so, flag any
 # hardcoded testinput within that qtest.
+status=0
 for f in "${files[@]}"; do
+  if [ ! -f "$f" ]; then
+    echo "No such file: $f" >&2
+    status=2
+    continue
+  fi
   awk -v FILE="$f" '
     function is_hardcoded(v,    s, tok) {
       if (v == "") return 0
@@ -122,3 +129,4 @@ for f in "${files[@]}"; do
     }
   ' "$f"
 done
+exit $status

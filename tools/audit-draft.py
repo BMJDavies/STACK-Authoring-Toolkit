@@ -17,8 +17,8 @@ Checks:
     anything a student can see; the question description is not student-facing
     and may hold [[todo]] blocks
   - a marked STACK question (defaultgrade above 0) with fewer than two test cases
-  - page codes (_P<NN>_ in the name, see style-guide.md "Page codes in question
-    names"): all questions or none, and each page's questions consecutive
+  - page codes (_P<NN>_ in the name): all questions or none, and each page's
+    questions consecutive
   - WARN: a terminal false branch (falsenextnode -1) with empty feedback. The
     style guide forbids it ("False branch feedback is mandatory"), but a few
     patterns in the showcase use it, so it needs a human look, not a block

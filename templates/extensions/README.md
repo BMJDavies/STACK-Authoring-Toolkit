@@ -13,7 +13,7 @@ for a kind of question the kit does not cover.
   control: `git -C extensions init`.
 - Onboarding copies it from `templates/extensions/`. A fresh copy contains only
   this file, `AGENTS.md` and `harness.md`. Onboarding fills in `harness.md`, which
-  records how your assistant tool runs the pipeline; beyond that you need not add
+  records how your assistant tool runs the roles; beyond that you need not add
   anything.
 
 ## How the assistant uses it

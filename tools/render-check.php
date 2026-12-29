@@ -12,7 +12,7 @@
  *
  * Usage (inside container):
  *   php render-check.php /tmp/target.xml          # check questions named in this XML
- *   php render-check.php --all                    # check every question in every approved file
+ *   php render-check.php --all                    # check every file the wrapper staged
  *
  * Bad signatures detected (in rendered HTML):
  *   - raw_jsxgraph_placeholder   : literal `[[jsxgraph]]` / `[[/jsxgraph]]` text
@@ -47,7 +47,7 @@ if (empty($args)) {
 
 $xml_paths = [];
 if ($args[0] === '--all') {
-    // --all expects every chapter file to have been copied to /tmp/rc-all/
+    // --all expects the wrapper to have copied every file to /tmp/rc-all/
     $xml_paths = glob('/tmp/rc-all/*.xml');
     if (!$xml_paths) {
         fwrite(STDERR, "No files found at /tmp/rc-all/*.xml. Did the wrapper copy them?\n");

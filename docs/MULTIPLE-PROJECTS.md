@@ -62,45 +62,17 @@ clone per project, each clone has its own `extensions/`: make yours a git
 repository and clone it into each kit clone, so that a change made in one can be
 pulled into the others.
 
-## Shared agents, commands and skills in `~/.claude/`
-
-With several clones you may prefer one copy of the agents, commands and skills
-for every project on the machine:
-
-```bash
-tools/sync-to-home.sh
-```
-
-Copies `.claude/agents`, `.claude/commands` and `.claude/skills` into `~/.claude/`.
-Copies, never symlinks: a symlinked `.claude` is a well-known way to end up with
-links pointing at directories that no longer exist.
-
-It records what it installed in `~/.claude/.kit-manifest`, and on the next run
-removes exactly those entries before reinstalling. Two consequences worth knowing:
-
-- Renaming an agent is clean. The old file is removed rather than left stranded
-  alongside the new one, which would otherwise leave both live at once.
-- Your own agents, commands and skills are never touched, because the script can
-  only delete names it wrote down. Personal commands like `/wrap` are safe
-  structurally, not by luck.
-
-`~/.claude/` is a deployment target, not a place to edit. Anything you change
-there is overwritten on the next sync. Edit the kit and re-run the script. A
-kit clone's own `.claude/` takes precedence over the home copy while you work in
-that clone.
+## Generic rules belong to the kit
 
 When the kit and a project disagree about a generic rule, the kit wins. A rule
 that turns out to be generic is promoted into the kit's `style-guide.md` rather
 than copied sideways between projects' `project/style-guide.md` files. That
-single convention is what stops the pipeline fragmenting into parallel versions.
+single convention is what stops the kit fragmenting into parallel versions.
 
 ## Why the agents are prefixed
 
-`textbook-author`, `textbook-planner` and so on. Once the agents are deployed to
-`~/.claude/` they are visible in every project on the machine, including ones that
-have nothing to do with textbooks. Names like `author` and `reviewer` are
-plausible picks in unrelated work, which is how the wrong specialist gets handed
-a job.
-
-If you only ever use the kit's own `.claude/`, the prefix earns less. It is kept
-for consistency, and because it makes each agent self-describing.
+`stack-author`, `stack-planner` and so on. The kit's agents load only
+inside a kit folder, but your assistant may also have agents of your own, in
+`~/.claude/agents/` for Claude Code. Names like `author` and `reviewer` are
+plausible picks there, which is how the wrong specialist gets handed a job. The
+prefix also makes each agent self-describing.

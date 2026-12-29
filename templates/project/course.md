@@ -8,7 +8,7 @@ An extension may add sections of its own at the end; its template says what
 they are. -->
 
 **Audience: the assistant.** Facts about the students and the material, read by
-every workflow in this project. Where this file and a workflow's own
+every pipeline in this project. Where this file and a pipeline's own
 instructions disagree, this file wins; a job file for one task wins over both.
 
 ## Students
@@ -18,7 +18,7 @@ it follows on from.> Locale: as in `project/AGENTS.md`.
 
 ## Scope
 
-Every task has one of two scopes. Its workflow, or its job file, says which.
+Every task has one of two scopes. Its pipeline, or its job file, says which.
 
 - **book**: everything in the source, whether or not the course teaches it.
   The course (next sections) is background only: never use it to leave
@@ -27,7 +27,8 @@ Every task has one of two scopes. Its workflow, or its job file, says which.
 - **course**: only what the course teaches: the syllabus mapping, less the
   excluded sections.
 
-STACK questions use scope <book | course>.
+STACK questions use scope <book | course; or "None: written from briefs" or
+"None: the bank's own questions" when there is no source>.
 
 ## Standard background
 

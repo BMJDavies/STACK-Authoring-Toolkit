@@ -26,28 +26,39 @@ function kit_require_importasversion() {
 }
 
 // Split an XML file into one file per question, in file order: a list of
-// ['name', 'qtype', 'file']. The plugin imports a file that holds exactly one
-// question. DOM keeps CDATA sections as they are. Null if not well-formed.
+// ['name', 'qtype', 'file', 'idnumber', 'category'], where category is the
+// text of the last category entry before it, or ''. The plugin imports a file
+// that holds exactly one question. DOM keeps CDATA sections as they are. Null
+// if not well-formed.
 function kit_split_questions($xmlpath, $workdir) {
     $doc = new DOMDocument();
     if (!@$doc->load($xmlpath)) {
         return null;
     }
     $incoming = [];
+    $category = '';
     foreach ($doc->documentElement->childNodes as $node) {
         if (!($node instanceof DOMElement) || $node->nodeName !== 'question') continue;
         $qtype = $node->getAttribute('type');
-        if ($qtype === 'category') continue;
+        if ($qtype === 'category') {
+            $category = trim($node->getElementsByTagName('text')->item(0)->textContent ?? '');
+            continue;
+        }
         $name = '';
         foreach ($node->getElementsByTagName('name') as $n) {
             $name = trim($n->textContent);
             break;
         }
+        $idnumber = '';
+        foreach ($node->childNodes as $c) {
+            if ($c instanceof DOMElement && $c->nodeName === 'idnumber') $idnumber = trim($c->textContent);
+        }
         $one = new DOMDocument('1.0', 'UTF-8');
         $one->appendChild($one->createElement('quiz'))->appendChild($one->importNode($node, true));
         $file = $workdir . '/q' . count($incoming) . '.xml';
         $one->save($file);
-        $incoming[] = ['name' => $name, 'qtype' => $qtype, 'file' => $file];
+        $incoming[] = ['name' => $name, 'qtype' => $qtype, 'file' => $file,
+                       'idnumber' => $idnumber, 'category' => $category];
     }
     return $incoming;
 }
@@ -78,8 +89,11 @@ function kit_quiz_questions($quizid) {
 
 // Read a one-question XML file the way the importer will, as an array that can
 // be compared field by field. Empty values are dropped, so a field Moodle
-// writes out empty and the author left out compare equal.
+// writes out empty and the author left out compare equal. A field ending in
+// "itemid" is a draft file area, new on every read, so its files' hashes are
+// compared instead.
 function kit_read_question_file($file) {
+    global $USER;
     $f = new qformat_xml();
     // Only for comparison: the importer's own messages come when the file is
     // actually imported, so do not print them here (STACK repeats its
@@ -87,10 +101,18 @@ function kit_read_question_file($file) {
     ob_start();
     $qs = $f->readquestions(file($file));
     ob_end_clean();
-    $strip = function($v) use (&$strip) {
+    $usercontext = context_user::instance($USER->id);
+    $strip = function($v) use (&$strip, $usercontext) {
         if (!is_array($v)) return $v;
         $out = [];
         foreach ($v as $k => $x) {
+            if (is_string($k) && preg_match('/itemid$/', $k) && is_numeric($x)) {
+                $files = get_file_storage()->get_area_files($usercontext->id, 'user', 'draft', (int)$x, 'filepath, filename', false);
+                $x = [];
+                foreach ($files as $file) {
+                    $x[$file->get_filepath() . $file->get_filename()] = $file->get_contenthash();
+                }
+            }
             $x = $strip($x);
             if ($x === null || $x === '' || $x === []) continue;
             $out[$k] = $x;
