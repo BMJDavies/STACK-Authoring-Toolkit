@@ -114,7 +114,26 @@ Read it verbatim:
 If it exits non-zero, tell the user and follow this section alone.
 
 Write each draft to `project/stack-upstream/<id>.md`, named by its change-log
-id, starting with its state (drafted, raised as #<n>, fixed in <version>).
+id, starting with its state (drafted, raised as #<n>, fixed on <branch or
+commit>, released in <version>).
+
+**When the change has been made in STACK, rename the draft to
+`<id>_fixed.md`**, so that a list of the folder shows which drafts still need
+attention. Made means committed on any branch, even one not yet merged into
+`dev` or `master`: a raised issue, or a fix not yet committed, is not enough.
+In the same step:
+
+- update the state line with the branch, commit or pull request;
+- change the draft's name wherever the project's current files give it (search
+  for `<id>.md`). Leave logs and finished plans alone: a reader who finds no
+  `<id>.md` should look for `<id>_fixed.md`, and so should you before you
+  draft anything new.
+
+Only the file name changes: the change-log id, and the tag in questions, stay
+as they are. `_fixed` does not mean that a workaround can go: that needs a
+release, and `tools/check-workarounds.sh` decides it ("Removal", above). If
+the fix is abandoned or turns out to be incomplete, rename the draft back.
+
 List the drafts in your hand-off under "Upstream suggestions", or say "none".
 This is separate from "Frictions": look for these. Never post to GitHub. If
 the user agrees, the assistant may prepare a branch in the user's STACK clone
