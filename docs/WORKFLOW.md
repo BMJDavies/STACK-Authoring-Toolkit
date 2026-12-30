@@ -260,7 +260,8 @@ project/content/drafts/      the author writes here (naming is your project's
 project/content/approved/    the reviewer promotes here; the source of truth
 project/content/plans/       plan documents
 project/feedback/            one document per section, plus lessons-learned.md
-project/stack-upstream/      drafted suggestions for STACK, one file each
+project/stack-upstream/      drafted suggestions for STACK, one file each;
+                             <id>_fixed.md once the change is made in STACK
 project/sources/             your source material
 ```
 
@@ -331,7 +332,10 @@ workaround, and marks it so that it can be taken out once STACK is fixed.
   could be a library function, documentation that misled it. Each is drafted
   in `project/stack-upstream/<id>.md`, ready to paste as a GitHub issue, with
   a proposed test and a change-log entry. At the end of a run the assistant
-  lists them.
+  lists them. Once the change is committed in STACK, on any branch, the
+  assistant renames the draft to `<id>_fixed.md`, so the files without
+  `_fixed` are the ones that still need attention. Tell it when you have made
+  a fix yourself. A workaround still stays until the fix is released.
 
 **Your part.**
 

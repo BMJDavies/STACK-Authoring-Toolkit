@@ -40,6 +40,9 @@ When a release needs you to change an existing project, `docs/UPGRADING.md` says
   prints the model working on every seed.
 - `tools/stack-guide.sh` reads any file in STACK's `agents/` folder, and, as
   a last resort, a draft in the clone's working tree, which it reports.
+- A draft in `project/stack-upstream/` is renamed to `<id>_fixed.md` once its
+  change is committed in STACK, on any branch, so the folder shows which
+  drafts still need attention.
 
 ## 0.1.0
 
